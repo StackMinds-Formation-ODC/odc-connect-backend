@@ -76,7 +76,7 @@ Spring Boot en couches. Décisions 0001 à 0004 et journal du 2026-11-17 : voir 
 4. Première fonctionnalité de bout en bout (migration → model → … → tests) pour valider la checklist.
 5. Tagger `OdcConnectApplicationTests` `@Tag("integration")`.
 
-## Mise à jour 2026-12-20 — entités `model/` (branche `feature/participant-skill-model`)
+## Mise à jour 2026-12-20 — entités `model/` (branche `Latifatou`)
 
 - Le chef d'équipe a poussé un premier jet de toutes les entités (`*Model`, commit `398a049`). Suffixe `Model` = choix d'équipe.
 - `SkillModel`, `ParticipantModel`, `ParticipantSkillModel` mis aux normes de `model/CLAUDE.md` : champs `camelCase` +
