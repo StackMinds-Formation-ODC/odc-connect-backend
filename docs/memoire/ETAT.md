@@ -75,3 +75,16 @@ Spring Boot en couches. Décisions 0001 à 0004 et journal du 2026-11-17 : voir 
 3. Ajouter `security/JwtAuthConverter` (rôles de l'IdP) et décider du format des rôles (voir `PIEGES.md`).
 4. Première fonctionnalité de bout en bout (migration → model → … → tests) pour valider la checklist.
 5. Tagger `OdcConnectApplicationTests` `@Tag("integration")`.
+
+## Mise à jour 2026-12-20 — entités `model/` (branche `feature/participant-skill-model`)
+
+- Le chef d'équipe a poussé un premier jet de toutes les entités (`*Model`, commit `398a049`). Suffixe `Model` = choix d'équipe.
+- `SkillModel`, `ParticipantModel`, `ParticipantSkillModel` mis aux normes de `model/CLAUDE.md` : champs `camelCase` +
+  `@Column(name = "snake_case")`, plus de `@Setter`, constructeurs + méthodes métier (`addSkill`, `removeSkill`,
+  `updateProfile`, `changeCv`, `changeProficiency`, `rename`…), `publicId` UUID et `equals/hashCode` dessus (Skill,
+  ParticipantSkill), `Instant` pour les dates, collection exposée en lecture seule. Niveau de compétence borné à 1..5 (hypothèse).
+  `ParticipantModel.candidatures` (`@OneToMany` inverse) retiré : préférer une requête du repository de candidatures.
+- Première migration : `db/migration/V2__create_skills_and_participants.sql` (skills, participants, participant_skills).
+  **Suppose une `V1` qui crée `users`** (pas encore écrite).
+- Les autres entités (User, Recruiter, Admin, Offer, Candidature, Role, Permission…) restent au format du premier jet
+  (setters, champs `snake_case` en Java, `LocalDateTime`, pas de migration).
