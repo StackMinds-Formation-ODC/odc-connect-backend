@@ -66,3 +66,10 @@ Constatés dans le code au 2026-11-17 (dépôt encore à l'état de squelette). 
   d'accès : ne jamais le copier dans le dépôt ni le commiter ; s'il a été partagé, le **révoquer** et en générer un autre.
 - **Dossier `.github/modernize/java-upgrade/`** (outil de migration Java) : `.gitignore` interne `**/*` ; sans rapport avec
   le build, à ignorer.
+- **Deux classes `UserModel` dans `model/`** (2026-12-20) : `UserModel.java` (simple, sans héritage) et `UserModel copy.java`
+  (abstraite, `@Inheritance(JOINED)`, rôles). Deux types publics de même nom → **le projet ne compile pas**. La version
+  « copy » est celle attendue par `ParticipantModel`/`RecruiterModel`/`AdminModel` (sous-tables jointes) : la garder,
+  la renommer en `UserModel.java`, supprimer l'autre. Elle n'a pas encore de `publicId` : `ParticipantModel` n'a donc pas
+  d'`equals/hashCode` (à ajouter dans `UserModel` une fois `public_id` présent).
+- **Migrations Flyway en parallèle dans l'équipe** : chaque membre qui crée une `V<n>` doit se coordonner sur le numéro
+  (deux `V2` = échec au démarrage). `V2__create_skills_and_participants.sql` dépend d'une `V1` qui crée `users`.
