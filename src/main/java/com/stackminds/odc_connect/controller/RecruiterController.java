@@ -1,0 +1,55 @@
+package com.stackminds.odc_connect.controller;
+
+import com.stackminds.odc_connect.dto.RecruiterRequestDTO;
+import com.stackminds.odc_connect.dto.RecruiterResponseDTO;
+import com.stackminds.odc_connect.service.RecruiterService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/recruiters")
+@RequiredArgsConstructor
+public class RecruiterController {
+
+    private final RecruiterService recruiterService;
+
+    @PostMapping
+    public ResponseEntity<RecruiterResponseDTO> createRecruiter(@Valid @RequestBody RecruiterRequestDTO requestDTO) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(recruiterService.createRecruiter(requestDTO));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<RecruiterResponseDTO>> getAllRecruiters() {
+        return ResponseEntity.ok(recruiterService.getAllRecruiters());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<RecruiterResponseDTO> getRecruiterById(@PathVariable Long id) {
+        return ResponseEntity.ok(recruiterService.getRecruiterById(id));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<RecruiterResponseDTO> updateRecruiter(
+            @PathVariable Long id,
+            @Valid @RequestBody RecruiterRequestDTO requestDTO) {
+        return ResponseEntity.ok(recruiterService.updateRecruiter(id, requestDTO));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteRecruiter(@PathVariable Long id) {
+        recruiterService.deleteRecruiter(id);
+        return ResponseEntity.noContent().build();
+    }
+}
