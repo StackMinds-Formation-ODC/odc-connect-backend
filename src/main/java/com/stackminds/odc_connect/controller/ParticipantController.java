@@ -1,5 +1,6 @@
 package com.stackminds.odc_connect.controller;
 
+import com.stackminds.odc_connect.security.CurrentUser;
 import com.stackminds.odc_connect.dto.ParticipantRequestDTO;
 import com.stackminds.odc_connect.dto.ParticipantResponseDTO;
 import com.stackminds.odc_connect.service.ParticipantService;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class ParticipantController {
 
     private final ParticipantService participantService;
+    private final CurrentUser currentUser;
 
     @PostMapping
     public ResponseEntity<ParticipantResponseDTO> createParticipant(@Valid @RequestBody ParticipantRequestDTO requestDTO) {
@@ -32,6 +34,11 @@ public class ParticipantController {
     @GetMapping
     public ResponseEntity<List<ParticipantResponseDTO>> getAllParticipants() {
         return ResponseEntity.ok(participantService.getAllParticipants());
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<ParticipantResponseDTO> getOwnProfile() {
+        return ResponseEntity.ok(participantService.getOwnProfile(currentUser.id()));
     }
 
     @GetMapping("/{id}")

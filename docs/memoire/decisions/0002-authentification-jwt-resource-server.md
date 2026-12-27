@@ -1,5 +1,7 @@
 # 0002 — Authentification : API « resource server » JWT (constat)
 
+> **Remplacée le 2026-12-27** par [0005](0005-connexion-geree-par-l-api.md).
+
 Date : 2026-11-17 · Statut : **constat du code existant** (`SecurityConfig`, `application*.yaml`)
 
 ## Constat

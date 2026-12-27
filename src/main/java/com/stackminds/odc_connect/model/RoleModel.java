@@ -22,7 +22,7 @@ public class RoleModel {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 50)
+    @Column(name = "nom", nullable = false, unique = true, length = 50)
     private String name;
 
     @Column(length = 255)

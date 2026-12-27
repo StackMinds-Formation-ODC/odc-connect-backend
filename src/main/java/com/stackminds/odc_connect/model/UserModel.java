@@ -27,34 +27,34 @@ public abstract class UserModel {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 20)
+    @Column(name = "telephone", nullable = false, unique = true, length = 20)
     private String phone;
 
-    @Column(nullable = false, unique = true, length = 254)
+    @Column(name = "courriel", nullable = false, unique = true, length = 254)
     private String email;
 
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
-    @Column(nullable = false)
+    @Column(name = "mot_de_passe_hache", nullable = false)
     private String password_hash;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(name = "statut", nullable = false, length = 20)
     private AccountStatusEnum status = AccountStatusEnum.PENDING;
 
     @CreationTimestamp
-    @Column(nullable = false, updatable = false)
+    @Column(name = "date_creation", nullable = false, updatable = false)
     private LocalDateTime created_at;
 
     /** Renseignée à la validation du compte par un administrateur (null tant que le compte est PENDING). */
-    @Column
+    @Column(name = "date_validation")
     private LocalDateTime validated_at;
 
-    @Column(length = 500)
+    @Column(name = "commentaire_validation", length = 500)
     private String validation_comment;
 
     /** Administrateur ayant validé le compte. */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "validated_by")
+    @JoinColumn(name = "valide_par")
     private AdminModel validated_by;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)

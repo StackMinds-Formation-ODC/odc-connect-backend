@@ -1,5 +1,6 @@
 package com.stackminds.odc_connect.dto;
 
+import com.stackminds.odc_connect.model.PhoneNumbers;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -44,4 +45,9 @@ public class RecruiterRequestDTO {
 
     @Size(max = 255, message = "Le site web ne doit pas dépasser 255 caractères")
     private String website;
+
+    /** Normalisé à la lecture : Jackson passe par le constructeur, pas par le setter. */
+    public String getPhone() {
+        return PhoneNumbers.normalize(phone);
+    }
 }

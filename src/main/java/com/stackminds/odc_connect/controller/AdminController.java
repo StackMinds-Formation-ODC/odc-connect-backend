@@ -1,5 +1,6 @@
 package com.stackminds.odc_connect.controller;
 
+import com.stackminds.odc_connect.security.CurrentUser;
 import com.stackminds.odc_connect.dto.AccountDecisionRequestDTO;
 import com.stackminds.odc_connect.dto.AdminRequestDTO;
 import com.stackminds.odc_connect.dto.AdminResponseDTO;
@@ -26,6 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AdminController {
 
     private final AdminService adminService;
+    private final CurrentUser currentUser;
 
     @PostMapping
     public ResponseEntity<AdminResponseDTO> createAdmin(@Valid @RequestBody AdminRequestDTO requestDTO) {
@@ -55,11 +57,10 @@ public class AdminController {
         return ResponseEntity.noContent().build();
     }
 
-    @PatchMapping("/{adminId}/users/{userId}/status")
+    @PatchMapping("/users/{userId}/status")
     public ResponseEntity<UserResponseDTO> decideAccount(
-            @PathVariable Long adminId,
             @PathVariable Long userId,
             @Valid @RequestBody AccountDecisionRequestDTO requestDTO) {
-        return ResponseEntity.ok(adminService.decideAccount(adminId, userId, requestDTO));
+        return ResponseEntity.ok(adminService.decideAccount(currentUser.id(), userId, requestDTO));
     }
 }

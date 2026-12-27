@@ -1,5 +1,6 @@
 package com.stackminds.odc_connect.service;
 
+import com.stackminds.odc_connect.model.AccountStatusEnum;
 import com.stackminds.odc_connect.dto.ParticipantRequestDTO;
 import com.stackminds.odc_connect.dto.ParticipantResponseDTO;
 import com.stackminds.odc_connect.exception.DuplicateResourceException;
@@ -9,6 +10,7 @@ import com.stackminds.odc_connect.model.ParticipantModel;
 import com.stackminds.odc_connect.repository.ParticipantRepository;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +24,7 @@ public class ParticipantService {
     private final ParticipantMapper participantMapper;
     private final UserService userService;
     private final PasswordEncoder passwordEncoder;
+    private final VivierService vivierService;
 
     @Transactional
     public ParticipantResponseDTO createParticipant(ParticipantRequestDTO requestDTO) {
@@ -33,6 +36,7 @@ public class ParticipantService {
         ParticipantModel participant = participantMapper.toEntity(requestDTO);
         participant.setPassword_hash(passwordEncoder.encode(requestDTO.getPassword()));
         participant.calculateCompletionScore();
+        vivierService.link(participant);
         return participantMapper.toResponseDTO(participantRepository.save(participant));
     }
 
@@ -51,7 +55,8 @@ public class ParticipantService {
         if (!participant.getEmail().equals(requestDTO.getEmail())) {
             userService.checkEmailAvailable(requestDTO.getEmail());
         }
-        if (!participant.getPhone().equals(requestDTO.getPhone())) {
+        boolean phoneChanged = !participant.getPhone().equals(requestDTO.getPhone());
+        if (phoneChanged) {
             userService.checkPhoneAvailable(requestDTO.getPhone());
         }
         if (!participant.getMatricule_odc().equals(requestDTO.getMatriculeOdc())
@@ -59,6 +64,9 @@ public class ParticipantService {
             throw new DuplicateResourceException("Ce matricule ODC existe déjà : " + requestDTO.getMatriculeOdc());
         }
         participantMapper.updateEntity(requestDTO, participant);
+        if (phoneChanged) {
+            vivierService.link(participant);
+        }
         participant.setPassword_hash(passwordEncoder.encode(requestDTO.getPassword()));
         participant.calculateCompletionScore();
         return participantMapper.toResponseDTO(participantRepository.save(participant));
@@ -66,6 +74,15 @@ public class ParticipantService {
 
     public ParticipantResponseDTO getParticipantById(Long id) {
         return participantMapper.toResponseDTO(getParticipantEntityById(id));
+    }
+
+    /** Profil de l'utilisateur connecté ; un jeton encore valide ne suffit pas si le compte a été suspendu. */
+    public ParticipantResponseDTO getOwnProfile(Long id) {
+        ParticipantModel participant = getParticipantEntityById(id);
+        if (participant.getStatus() != AccountStatusEnum.APPROVED) {
+            throw new DisabledException("Votre compte n'est plus actif. Veuillez contacter ODC.");
+        }
+        return participantMapper.toResponseDTO(participant);
     }
 
     public ParticipantModel getParticipantEntityById(Long id) {

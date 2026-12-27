@@ -2,6 +2,22 @@
 
 Mis à jour le 2026-11-17 (analyse initiale du code reçu).
 
+## Mise à jour du 2026-12-27
+
+Le code métier existe (les sections plus bas, du 2026-11-17, sont périmées). Ajouté ce jour : migration `V1__create_schema.sql`,
+connexion par jeton et rôles (décision 0005), premier administrateur, CORS, statut de compte `REJECTED` avec motif. Le
+tableau de bord administrateur du front lit et valide les participants via l'API. Un participant validé se connecte via
+l'API et lit son profil (`GET /api/participants/me`), en lecture seule. Reste en démonstration côté front : inscription,
+OTP, offres et candidatures. Les écrans Entreprises, Offres et Candidatures n'existent pas.
+
+Ajouté aussi : table `vivier` (migration `V2`) et seed de démo `db/seed/dev/R__010_seed_vivier.sql` (1000 numéros,
+rejoué à chaque démarrage en dev). Inscription participant réservée au vivier, un numéro par compte (indicatif 226 retiré),
+colonnes renommées en français (`V3`). En prod le vivier est vide. Voir décision 0006.
+
+Seed `R__020_seed_participants.sql` : 25 participants fictifs avec compte (mot de passe de dev `participant123`). Écart
+assumé avec `seeder-gestion.md` § 5 (« pas de comptes en base »), périmé depuis la décision 0005.
+Seed `R__030_seed_partenaires.sql` : les 7 entreprises partenaires, en comptes recruteurs validés (contacts fictifs).
+
 ## Résumé
 
 Le dépôt est un **squelette Spring Boot** généré (Initializr) avec l'infrastructure en place (Docker, profils, sécurité JWT,

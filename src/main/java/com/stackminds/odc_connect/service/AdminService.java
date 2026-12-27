@@ -71,6 +71,12 @@ public class AdminService {
         if (requestDTO.getStatus() == AccountStatusEnum.PENDING) {
             throw new IllegalArgumentException("Un compte ne peut pas être remis en attente");
         }
+        if (user.getId().equals(admin.getId())) {
+            throw new IllegalArgumentException("Vous ne pouvez pas changer le statut de votre propre compte");
+        }
+        if (requestDTO.getStatus() == AccountStatusEnum.REJECTED) {
+            checkRejection(user, requestDTO.getComment());
+        }
         user.setStatus(requestDTO.getStatus());
         user.setValidated_by(admin);
         user.setValidated_at(LocalDateTime.now());
@@ -79,6 +85,16 @@ public class AdminService {
             recruiter.setIs_approved(requestDTO.getStatus() == AccountStatusEnum.APPROVED);
         }
         return userMapper.toResponseDTO(user);
+    }
+
+    /** Seule une demande en attente peut être refusée, et toujours avec un motif. */
+    private static void checkRejection(UserModel user, String comment) {
+        if (user.getStatus() != AccountStatusEnum.PENDING) {
+            throw new IllegalArgumentException("Seul un compte en attente peut être refusé");
+        }
+        if (comment == null || comment.isBlank()) {
+            throw new IllegalArgumentException("Le motif du refus est obligatoire");
+        }
     }
 
     public AdminResponseDTO getAdminById(Long id) {

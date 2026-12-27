@@ -1,5 +1,6 @@
 package com.stackminds.odc_connect.controller;
 
+import com.stackminds.odc_connect.security.CurrentUser;
 import com.stackminds.odc_connect.dto.OfferModerationRequestDTO;
 import com.stackminds.odc_connect.dto.OfferRequestDTO;
 import com.stackminds.odc_connect.dto.OfferResponseDTO;
@@ -27,6 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class OfferController {
 
     private final OfferService offerService;
+    private final CurrentUser currentUser;
 
     @PostMapping
     public ResponseEntity<OfferResponseDTO> createOffer(
@@ -57,9 +59,8 @@ public class OfferController {
     @PatchMapping("/{id}/moderation")
     public ResponseEntity<OfferResponseDTO> moderateOffer(
             @PathVariable Long id,
-            @RequestParam(name = "adminId") Long adminId,
             @Valid @RequestBody OfferModerationRequestDTO requestDTO) {
-        return ResponseEntity.ok(offerService.moderateOffer(id, adminId, requestDTO));
+        return ResponseEntity.ok(offerService.moderateOffer(id, currentUser.id(), requestDTO));
     }
 
     @DeleteMapping("/{id}")

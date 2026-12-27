@@ -21,9 +21,9 @@ public class SkillModel {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 100)
+    @Column(name = "nom", nullable = false, unique = true, length = 100)
     private String name;
 
-    @Column(length = 100)
+    @Column(name = "categorie", length = 100)
     private String category;
 }

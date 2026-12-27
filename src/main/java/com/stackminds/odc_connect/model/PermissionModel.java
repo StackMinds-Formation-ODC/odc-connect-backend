@@ -27,7 +27,7 @@ public class PermissionModel {
     @Column(length = 255)
     private String description;
 
-    @Column(nullable = false, length = 50)
+    @Column(name = "ressource", nullable = false, length = 50)
     private String resource;
 
     @Column(nullable = false, length = 50)

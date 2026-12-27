@@ -13,7 +13,7 @@ import lombok.Setter;
 @Entity
 @Table(
         name = "participant_skills",
-        uniqueConstraints = @UniqueConstraint(name = "uk_participant_skills_participant_skill", columnNames = {"participant_id", "skill_id"})
+        uniqueConstraints = @UniqueConstraint(name = "uk_participant_skills_participant_skill", columnNames = {"id_participant", "id_competence"})
 )
 @Getter
 @Setter
@@ -26,16 +26,16 @@ public class ParticipantSkillModel {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "participant_id", nullable = false)
+    @JoinColumn(name = "id_participant", nullable = false)
     private ParticipantModel participant;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "skill_id", nullable = false)
+    @JoinColumn(name = "id_competence", nullable = false)
     private SkillModel skill;
 
-    @Column(nullable = false)
+    @Column(name = "niveau", nullable = false)
     private Integer level;
 
-    @Column(nullable = false)
+    @Column(name = "annees_experience", nullable = false)
     private Integer years_experience = 0;
 }

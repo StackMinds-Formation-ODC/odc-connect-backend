@@ -25,7 +25,7 @@ public class OfferModel {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 200)
+    @Column(name = "titre", nullable = false, length = 200)
     private String title;
 
     @Column(nullable = false, length = 5000)
@@ -36,36 +36,36 @@ public class OfferModel {
     private OfferTypeEnum type;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(name = "type_presence", nullable = false, length = 20)
     private OfferPresenceTypeEnum presence_type;
 
-    @Column(length = 100)
+    @Column(name = "ville", length = 100)
     private String city;
 
-    @Column(nullable = false)
+    @Column(name = "date_limite", nullable = false)
     private LocalDate deadline;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 30)
+    @Column(name = "statut", nullable = false, length = 30)
     private OfferStatusEnum status = OfferStatusEnum.PENDING_MODERATION;
 
     @CreationTimestamp
-    @Column(nullable = false, updatable = false)
+    @Column(name = "date_creation", nullable = false, updatable = false)
     private LocalDateTime created_at;
 
-    @Column
+    @Column(name = "date_moderation")
     private LocalDateTime moderated_at;
 
-    @Column(length = 500)
+    @Column(name = "commentaire_moderation", length = 500)
     private String moderation_comment;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "recruiter_id", nullable = false)
+    @JoinColumn(name = "id_recruteur", nullable = false)
     private RecruiterModel recruiter;
 
     /** Administrateur ayant modéré l'offre (null tant qu'elle n'a pas été modérée). */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "moderated_by")
+    @JoinColumn(name = "modere_par")
     private AdminModel moderated_by;
 
     @OneToMany(mappedBy = "offer", cascade = CascadeType.ALL, orphanRemoval = true)

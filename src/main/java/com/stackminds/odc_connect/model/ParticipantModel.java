@@ -22,19 +22,24 @@ public class ParticipantModel extends UserModel {
     @Column(nullable = false, unique = true, length = 50)
     private String matricule_odc;
 
-    @Column(nullable = false, length = 100)
+    /** Entrée du vivier portant le même numéro (null si le numéro n'y figure pas). */
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_vivier", unique = true)
+    private VivierModel vivier;
+
+    @Column(name = "prenom", nullable = false, length = 100)
     private String first_name;
 
-    @Column(nullable = false, length = 100)
+    @Column(name = "nom", nullable = false, length = 100)
     private String last_name;
 
-    @Column(length = 2000)
+    @Column(name = "biographie", length = 2000)
     private String bio;
 
-    @Column(length = 500)
+    @Column(name = "url_cv_pdf", length = 500)
     private String cv_pdf_url;
 
-    @Column(nullable = false)
+    @Column(name = "score_completion", nullable = false)
     private Integer completion_score = 0;
 
     @OneToMany(mappedBy = "participant", cascade = CascadeType.ALL, orphanRemoval = true)

@@ -1,5 +1,6 @@
 package com.stackminds.odc_connect.dto;
 
+import com.stackminds.odc_connect.model.PhoneNumbers;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -45,4 +46,9 @@ public class ParticipantRequestDTO {
 
     @Size(max = 500, message = "L'adresse du CV ne doit pas dépasser 500 caractères")
     private String cvPdfUrl;
+
+    /** Normalisé à la lecture : Jackson passe par le constructeur, pas par le setter. */
+    public String getPhone() {
+        return PhoneNumbers.normalize(phone);
+    }
 }

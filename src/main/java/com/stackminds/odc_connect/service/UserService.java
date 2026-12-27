@@ -5,6 +5,7 @@ import com.stackminds.odc_connect.dto.UserResponseDTO;
 import com.stackminds.odc_connect.exception.DuplicateResourceException;
 import com.stackminds.odc_connect.exception.ResourceNotFoundException;
 import com.stackminds.odc_connect.mapper.UserMapper;
+import com.stackminds.odc_connect.model.ParticipantModel;
 import com.stackminds.odc_connect.model.UserModel;
 import com.stackminds.odc_connect.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +26,7 @@ public class UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+    private final VivierService vivierService;
 
     public List<UserResponseDTO> getAllUsers() {
         return userRepository.findAll()
@@ -49,10 +51,14 @@ public class UserService {
         if (!user.getEmail().equals(requestDTO.getEmail())) {
             checkEmailAvailable(requestDTO.getEmail());
         }
-        if (!user.getPhone().equals(requestDTO.getPhone())) {
+        boolean phoneChanged = !user.getPhone().equals(requestDTO.getPhone());
+        if (phoneChanged) {
             checkPhoneAvailable(requestDTO.getPhone());
         }
         userMapper.updateEntity(requestDTO, user);
+        if (phoneChanged && user instanceof ParticipantModel participant) {
+            vivierService.link(participant);
+        }
         user.setPassword_hash(passwordEncoder.encode(requestDTO.getPassword()));
         return userMapper.toResponseDTO(userRepository.save(user));
     }
