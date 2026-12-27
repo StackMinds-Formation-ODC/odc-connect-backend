@@ -2,7 +2,7 @@
 -- La ligne suivante change à chaque démarrage, ce qui force Flyway à rejouer ce fichier :
 -- ${flyway:timestamp}
 
-INSERT INTO vivier (telephone) VALUES
+INSERT INTO vivier (phone) VALUES
     ('65072479'), ('77125360'), ('05821530'), ('07430826'), ('07937034'), ('65693158'), ('05686095'), ('07419386'),
     ('05645223'), ('06405401'), ('65273215'), ('05432938'), ('77807065'), ('56480910'), ('54068667'), ('56533986'),
     ('65507156'), ('77549834'), ('55744450'), ('05897786'), ('07585876'), ('76867762'), ('06141302'), ('05967703'),
@@ -128,11 +128,11 @@ INSERT INTO vivier (telephone) VALUES
     ('55454151'), ('06537055'), ('55987156'), ('56174930'), ('54879632'), ('54408132'), ('55946719'), ('55237025'),
     ('07264325'), ('55046407'), ('55474846'), ('76459234'), ('54310679'), ('07583393'), ('54184193'), ('07479686'),
     ('06366350'), ('76274301'), ('06436572'), ('06058088'), ('65398004'), ('06192786'), ('54306711'), ('77270023')
-ON CONFLICT (telephone) DO NOTHING;
+ON CONFLICT (phone) DO NOTHING;
 
 -- Relie les participants inscrits avant l'arrivée de leur numéro dans le vivier.
 UPDATE participants p
 SET id_vivier = v.id
 FROM users u
-JOIN vivier v ON v.telephone = u.telephone
+JOIN vivier v ON v.phone = u.phone
 WHERE u.id = p.id AND p.id_vivier IS NULL;

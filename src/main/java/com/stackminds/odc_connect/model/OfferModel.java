@@ -25,7 +25,7 @@ public class OfferModel {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "titre", nullable = false, length = 200)
+    @Column(name = "title", nullable = false, length = 200)
     private String title;
 
     @Column(nullable = false, length = 5000)
@@ -36,43 +36,43 @@ public class OfferModel {
     private OfferTypeEnum type;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "type_presence", nullable = false, length = 20)
+    @Column(name = "presence_type", nullable = false, length = 20)
     private OfferPresenceTypeEnum presence_type;
 
-    @Column(name = "ville", length = 100)
+    @Column(name = "city", length = 100)
     private String city;
 
-    @Column(name = "date_limite", nullable = false)
+    @Column(name = "deadline", nullable = false)
     private LocalDate deadline;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "statut", nullable = false, length = 30)
+    @Column(name = "status", nullable = false, length = 30)
     private OfferStatusEnum status = OfferStatusEnum.PENDING_MODERATION;
 
     @CreationTimestamp
-    @Column(name = "date_creation", nullable = false, updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime created_at;
 
-    @Column(name = "date_moderation")
+    @Column(name = "moderated_at")
     private LocalDateTime moderated_at;
 
-    @Column(name = "commentaire_moderation", length = 500)
+    @Column(name = "moderation_comment", length = 500)
     private String moderation_comment;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_recruteur", nullable = false)
+    @JoinColumn(name = "recruiter_id", nullable = false)
     private RecruiterModel recruiter;
 
     /** Administrateur ayant modéré l'offre (null tant qu'elle n'a pas été modérée). */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "modere_par")
+    @JoinColumn(name = "moderated_by")
     private AdminModel moderated_by;
 
     @OneToMany(mappedBy = "offer", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OfferSkillModel> offer_skills = new ArrayList<>();
 
     @OneToMany(mappedBy = "offer")
-    private List<CandidatureModel> candidatures = new ArrayList<>();
+    private List<ApplicationModel> applications = new ArrayList<>();
 
     /** Vrai si la date limite est strictement antérieure à aujourd'hui. */
     public Boolean isExpired() {

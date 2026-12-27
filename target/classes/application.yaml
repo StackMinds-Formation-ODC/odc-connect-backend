@@ -6,6 +6,10 @@ spring:
     hibernate:
       # Le schéma est géré par Flyway (src/main/resources/db/migration)
       ddl-auto: validate
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
 
 server:
   shutdown: graceful
@@ -21,6 +25,9 @@ management:
         enabled: true
 
 odc:
+  files:
+    # Photos et CV des participants (volume Docker « uploads »)
+    directory: ${ODC_FILES_DIRECTORY:uploads}
   jwt:
     # Aucun défaut ici : fourni par le profil (dev) ou par JWT_SECRET (prod)
     secret: ${JWT_SECRET:}

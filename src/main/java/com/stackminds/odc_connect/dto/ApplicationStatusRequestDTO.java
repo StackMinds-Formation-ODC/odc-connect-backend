@@ -1,6 +1,6 @@
 package com.stackminds.odc_connect.dto;
 
-import com.stackminds.odc_connect.model.CandidatureStatusEnum;
+import com.stackminds.odc_connect.model.ApplicationStatusEnum;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -11,8 +11,8 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class CandidatureStatusRequestDTO {
+public class ApplicationStatusRequestDTO {
 
     @NotNull(message = "Le statut est obligatoire")
-    private CandidatureStatusEnum status;
+    private ApplicationStatusEnum status;
 }

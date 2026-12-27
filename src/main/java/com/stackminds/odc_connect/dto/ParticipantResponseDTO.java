@@ -20,10 +20,17 @@ public class ParticipantResponseDTO {
     private String email;
     private AccountStatusEnum status;
     private LocalDateTime createdAt;
-    private String matriculeOdc;
+    private String odcRegistrationNumber;
     private String firstName;
     private String lastName;
     private String bio;
     private String cvPdfUrl;
     private Integer completionScore;
+    private String photoUrl;
+    private String job;
+    private String centerOfInterest;
+    private String city;
+    private String whatsappPhone;
+    private String githubUrl;
+    private String linkedinUrl;
 }

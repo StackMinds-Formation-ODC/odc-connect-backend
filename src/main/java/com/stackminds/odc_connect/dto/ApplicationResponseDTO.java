@@ -1,6 +1,6 @@
 package com.stackminds.odc_connect.dto;
 
-import com.stackminds.odc_connect.model.CandidatureStatusEnum;
+import com.stackminds.odc_connect.model.ApplicationStatusEnum;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -13,13 +13,13 @@ import lombok.Setter;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class CandidatureResponseDTO {
+public class ApplicationResponseDTO {
 
     private Long id;
     private Long participantId;
     private Long offerId;
     private String offerTitle;
     private LocalDateTime appliedAt;
-    private CandidatureStatusEnum status;
+    private ApplicationStatusEnum status;
     private String coverLetter;
 }

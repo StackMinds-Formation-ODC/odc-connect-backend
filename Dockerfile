@@ -19,6 +19,8 @@ RUN apt-get update \
 
 WORKDIR /app
 COPY --from=build --chown=app:app /app/target/*.jar app.jar
+# Le volume « uploads » hérite des droits de ce dossier
+RUN mkdir uploads && chown app:app uploads
 
 ENV SPRING_PROFILES_ACTIVE=prod
 USER app

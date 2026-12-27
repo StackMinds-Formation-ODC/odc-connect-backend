@@ -21,6 +21,9 @@ Seed `R__030_seed_partenaires.sql` : les 7 entreprises partenaires, en comptes r
 Inscription participant branchée sur l'API avec code OTP (décision 0007) : ce n'est plus une démonstration. Restent
 simulés côté front : récupération de mot de passe, offres et candidatures.
 
+**Profil participant** (décision 0008) : le participant complète son profil (informations, photo, CV,
+compétences, expériences, formations, projets, langues) via `/api/participants/me/...`.
+
 ## Résumé
 
 Le dépôt est un **squelette Spring Boot** généré (Initializr) avec l'infrastructure en place (Docker, profils, sécurité JWT,

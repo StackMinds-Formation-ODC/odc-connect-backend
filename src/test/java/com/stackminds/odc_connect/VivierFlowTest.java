@@ -28,10 +28,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class VivierFlowTest {
 
 	private static final String PARTNERS = "select count(*) from recruiters r join users u on u.id = r.id "
-			+ "where u.courriel like 'contact@%.example.invalid' and r.est_approuve";
+			+ "where u.email like 'contact@%.example.invalid' and r.is_approved";
 
 	private static final String DEMO_LINKED = "select count(*) from participants p join users u on u.id = p.id "
-			+ "where u.courriel like 'participant__@example.invalid' and p.id_vivier is not null";
+			+ "where u.email like 'participant__@example.invalid' and p.vivier_id is not null";
 
 	@Autowired
 	private MockMvc mvc;
@@ -60,13 +60,13 @@ class VivierFlowTest {
 		register("recruiters", "0022665072479", "rh@vivier.invalid", "VIV-3").andExpect(status().isConflict());
 		register("participants", "+22600000001", "unknown@vivier.invalid", "VIV-4")
 				.andExpect(status().isUnprocessableContent());
-		assertThat(count("select count(*) from users where courriel like '%@vivier.invalid'")).isEqualTo(1);
+		assertThat(count("select count(*) from users where email like '%@vivier.invalid'")).isEqualTo(1);
 
-		String linked = "select count(*) from participants p join vivier v on v.id = p.id_vivier "
-				+ "join users u on u.id = p.id where u.courriel = 'linked@vivier.invalid' and v.telephone = '65072479'";
+		String linked = "select count(*) from participants p join vivier v on v.id = p.vivier_id "
+				+ "join users u on u.id = p.id where u.email = 'linked@vivier.invalid' and v.phone = '65072479'";
 		assertThat(count(linked)).isEqualTo(1);
 
-		jdbc.update("update participants set id_vivier = null");
+		jdbc.update("update participants set vivier_id = null");
 		Thread.sleep(1100); // l'horodatage Flyway, qui force le rejeu, a une précision d'une seconde
 		assertThat(flyway.migrate().migrationsExecuted).isEqualTo(3);
 
@@ -76,13 +76,13 @@ class VivierFlowTest {
 		assertThat(count(PARTNERS)).isEqualTo(7);
 	}
 
-	private ResultActions register(String resource, String phone, String email, String matricule) throws Exception {
+	private ResultActions register(String resource, String phone, String email, String number) throws Exception {
 		return mvc.perform(post("/api/" + resource)
 				.with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
 				.contentType(MediaType.APPLICATION_JSON).content("""
 				{"phone":"%s","email":"%s","password":"motdepasse1",
 				 "matriculeOdc":"%s","firstName":"Awa","lastName":"Sana","companyName":"Demo"}"""
-				.formatted(phone, email, matricule)));
+				.formatted(phone, email, number)));
 	}
 
 	private int count(String sql) {

@@ -11,7 +11,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class CandidatureRequestDTO {
+public class ApplicationRequestDTO {
 
     @NotNull(message = "Le participant est obligatoire")
     private Long participantId;

@@ -14,39 +14,39 @@ import java.time.LocalDateTime;
  */
 @Entity
 @Table(
-        name = "candidatures",
-        uniqueConstraints = @UniqueConstraint(name = "uk_candidatures_participant_offer", columnNames = {"id_participant", "id_offre"})
+        name = "applications",
+        uniqueConstraints = @UniqueConstraint(name = "uk_applications_participant_offer", columnNames = {"participant_id", "offer_id"})
 )
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class CandidatureModel {
+public class ApplicationModel {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_participant", nullable = false)
+    @JoinColumn(name = "participant_id", nullable = false)
     private ParticipantModel participant;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_offre", nullable = false)
+    @JoinColumn(name = "offer_id", nullable = false)
     private OfferModel offer;
 
     @CreationTimestamp
-    @Column(name = "date_candidature", nullable = false, updatable = false)
+    @Column(name = "applied_at", nullable = false, updatable = false)
     private LocalDateTime applied_at;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "statut", nullable = false, length = 20)
-    private CandidatureStatusEnum status = CandidatureStatusEnum.SENT;
+    @Column(name = "status", nullable = false, length = 20)
+    private ApplicationStatusEnum status = ApplicationStatusEnum.SENT;
 
-    @Column(name = "lettre_motivation", length = 5000)
+    @Column(name = "cover_letter", length = 5000)
     private String cover_letter;
 
-    public void changeStatus(CandidatureStatusEnum newStatus) {
+    public void changeStatus(ApplicationStatusEnum newStatus) {
         this.status = newStatus;
     }
 }

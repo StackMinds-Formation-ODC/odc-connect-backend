@@ -26,21 +26,24 @@ public class ParticipantService {
     private final UserService userService;
     private final PasswordEncoder passwordEncoder;
     private final VivierService vivierService;
+    private final FileStorageService fileStorage;
+    private final ProfileCompletionService completion;
 
     @Transactional
     public ParticipantResponseDTO createParticipant(ParticipantRequestDTO requestDTO) {
         userService.checkEmailAvailable(requestDTO.getEmail());
         userService.checkPhoneAvailable(requestDTO.getPhone());
-        if (participantRepository.matriculeExists(requestDTO.getMatriculeOdc())) {
-            throw new DuplicateResourceException("Ce matricule ODC existe déjà : " + requestDTO.getMatriculeOdc());
+        if (participantRepository.odcRegistrationNumberExists(requestDTO.getOdcRegistrationNumber())) {
+            throw new DuplicateResourceException("Ce matricule ODC existe déjà : " + requestDTO.getOdcRegistrationNumber());
         }
         ParticipantModel participant = participantMapper.toEntity(requestDTO);
         participant.setPassword_hash(passwordEncoder.encode(requestDTO.getPassword()));
-        participant.calculateCompletionScore();
         vivierService.link(participant);
         // Numéro du vivier vérifié par OTP : le participant se connecte sans validation ODC.
         participant.setStatus(AccountStatusEnum.APPROVED);
-        return participantMapper.toResponseDTO(participantRepository.save(participant));
+        ParticipantModel saved = participantRepository.save(participant);
+        completion.refresh(saved);
+        return participantMapper.toResponseDTO(saved);
     }
 
     public List<ParticipantResponseDTO> getAllParticipants() {
@@ -49,7 +52,10 @@ public class ParticipantService {
 
     @Transactional
     public void deleteParticipant(Long id) {
-        participantRepository.delete(getParticipantEntityById(id));
+        ParticipantModel participant = getParticipantEntityById(id);
+        participantRepository.delete(participant);
+        fileStorage.deleteAfterCommit(participant.getPhoto_url());
+        fileStorage.deleteAfterCommit(participant.getCv_pdf_url());
     }
 
     @Transactional
@@ -62,16 +68,16 @@ public class ParticipantService {
         if (phoneChanged) {
             userService.checkPhoneAvailable(requestDTO.getPhone());
         }
-        if (!Objects.equals(participant.getMatricule_odc(), requestDTO.getMatriculeOdc())
-                && participantRepository.matriculeExists(requestDTO.getMatriculeOdc())) {
-            throw new DuplicateResourceException("Ce matricule ODC existe déjà : " + requestDTO.getMatriculeOdc());
+        if (!Objects.equals(participant.getOdc_registration_number(), requestDTO.getOdcRegistrationNumber())
+                && participantRepository.odcRegistrationNumberExists(requestDTO.getOdcRegistrationNumber())) {
+            throw new DuplicateResourceException("Ce matricule ODC existe déjà : " + requestDTO.getOdcRegistrationNumber());
         }
         participantMapper.updateEntity(requestDTO, participant);
         if (phoneChanged) {
             vivierService.link(participant);
         }
         participant.setPassword_hash(passwordEncoder.encode(requestDTO.getPassword()));
-        participant.calculateCompletionScore();
+        completion.refresh(participant);
         return participantMapper.toResponseDTO(participantRepository.save(participant));
     }
 
@@ -79,13 +85,17 @@ public class ParticipantService {
         return participantMapper.toResponseDTO(getParticipantEntityById(id));
     }
 
-    /** Profil de l'utilisateur connecté ; un jeton encore valide ne suffit pas si le compte a été suspendu. */
     public ParticipantResponseDTO getOwnProfile(Long id) {
+        return participantMapper.toResponseDTO(getActiveParticipant(id));
+    }
+
+    /** Participant connecté ; un jeton encore valide ne suffit pas si le compte a été suspendu. */
+    public ParticipantModel getActiveParticipant(Long id) {
         ParticipantModel participant = getParticipantEntityById(id);
         if (participant.getStatus() != AccountStatusEnum.APPROVED) {
             throw new DisabledException("Votre compte n'est plus actif. Veuillez contacter ODC.");
         }
-        return participantMapper.toResponseDTO(participant);
+        return participant;
     }
 
     public ParticipantModel getParticipantEntityById(Long id) {

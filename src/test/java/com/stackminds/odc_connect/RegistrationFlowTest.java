@@ -79,8 +79,8 @@ class RegistrationFlowTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.role").value("PARTICIPANT"));
 
-		assertThat(jdbc.queryForObject("select count(*) from participants p join vivier v on v.id = p.id_vivier "
-				+ "where v.telephone = ?", Integer.class, PHONE)).isEqualTo(1);
+		assertThat(jdbc.queryForObject("select count(*) from participants p join vivier v on v.id = p.vivier_id "
+				+ "where v.phone = ?", Integer.class, PHONE)).isEqualTo(1);
 		register(PHONE, token, "bis@inscription.invalid").andExpect(status().isForbidden());
 		requestCode(PHONE).andExpect(status().isConflict());
 
@@ -98,10 +98,10 @@ class RegistrationFlowTest {
 		requestCode(phone).andExpect(status().isOk());
 		String code = sentCode(phone);
 
-		jdbc.update("update codes_otp set date_expiration = now() - interval '1 second' where telephone = ?", phone);
+		jdbc.update("update otp_codes set expires_at = now() - interval '1 second' where phone = ?", phone);
 		verifyCode(phone, code).andExpect(status().isUnprocessableContent());
 
-		jdbc.update("update codes_otp set date_expiration = now() + interval '1 minute' where telephone = ?", phone);
+		jdbc.update("update otp_codes set expires_at = now() + interval '1 minute' where phone = ?", phone);
 		verifyCode(phone, wrong(code)).andExpect(status().isUnprocessableContent());
 		verifyCode(phone, wrong(code)).andExpect(status().isUnprocessableContent());
 		verifyCode(phone, wrong(code)).andExpect(status().isTooManyRequests());
@@ -142,7 +142,7 @@ class RegistrationFlowTest {
 	}
 
 	private int attempts(String phone) {
-		return jdbc.queryForObject("select tentatives from codes_otp where telephone = ?", Integer.class, phone);
+		return jdbc.queryForObject("select attempts from otp_codes where phone = ?", Integer.class, phone);
 	}
 
 	private static String wrong(String code) {

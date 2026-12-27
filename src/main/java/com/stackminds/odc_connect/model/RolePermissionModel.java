@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(
         name = "role_permissions",
-        uniqueConstraints = @UniqueConstraint(name = "uk_role_permissions_role_permission", columnNames = {"id_role", "id_permission"})
+        uniqueConstraints = @UniqueConstraint(name = "uk_role_permissions_role_permission", columnNames = {"role_id", "permission_id"})
 )
 @Getter
 @Setter
@@ -28,14 +28,14 @@ public class RolePermissionModel {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_role", nullable = false)
+    @JoinColumn(name = "role_id", nullable = false)
     private RoleModel role;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_permission", nullable = false)
+    @JoinColumn(name = "permission_id", nullable = false)
     private PermissionModel permission;
 
     @CreationTimestamp
-    @Column(name = "date_attribution", nullable = false, updatable = false)
+    @Column(name = "granted_at", nullable = false, updatable = false)
     private LocalDateTime granted_at;
 }

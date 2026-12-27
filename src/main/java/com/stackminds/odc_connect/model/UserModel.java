@@ -27,34 +27,34 @@ public abstract class UserModel {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "telephone", nullable = false, unique = true, length = 20)
+    @Column(name = "phone", nullable = false, unique = true, length = 20)
     private String phone;
 
-    @Column(name = "courriel", nullable = false, unique = true, length = 254)
+    @Column(name = "email", nullable = false, unique = true, length = 254)
     private String email;
 
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
-    @Column(name = "mot_de_passe_hache", nullable = false)
+    @Column(name = "password_hash", nullable = false)
     private String password_hash;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "statut", nullable = false, length = 20)
+    @Column(name = "status", nullable = false, length = 20)
     private AccountStatusEnum status = AccountStatusEnum.PENDING;
 
     @CreationTimestamp
-    @Column(name = "date_creation", nullable = false, updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime created_at;
 
     /** Renseignée à la validation du compte par un administrateur (null tant que le compte est PENDING). */
-    @Column(name = "date_validation")
+    @Column(name = "validated_at")
     private LocalDateTime validated_at;
 
-    @Column(name = "commentaire_validation", length = 500)
+    @Column(name = "validation_comment", length = 500)
     private String validation_comment;
 
     /** Administrateur ayant validé le compte. */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "valide_par")
+    @JoinColumn(name = "validated_by")
     private AdminModel validated_by;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)

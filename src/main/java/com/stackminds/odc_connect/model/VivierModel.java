@@ -18,6 +18,6 @@ public class VivierModel {
     private Long id;
 
     /** Numéro local à 8 chiffres, sans indicatif. */
-    @Column(name = "telephone", nullable = false, unique = true, length = 20)
+    @Column(name = "phone", nullable = false, unique = true, length = 20)
     private String phone;
 }

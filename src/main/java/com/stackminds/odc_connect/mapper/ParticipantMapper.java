@@ -17,7 +17,7 @@ public class ParticipantMapper {
     public void updateEntity(ParticipantRequestDTO dto, ParticipantModel participant) {
         participant.setPhone(dto.getPhone());
         participant.setEmail(dto.getEmail());
-        participant.setMatricule_odc(dto.getMatriculeOdc());
+        participant.setOdc_registration_number(dto.getOdcRegistrationNumber());
         participant.setFirst_name(dto.getFirstName());
         participant.setLast_name(dto.getLastName());
         participant.setBio(dto.getBio());
@@ -31,12 +31,19 @@ public class ParticipantMapper {
                 .email(p.getEmail())
                 .status(p.getStatus())
                 .createdAt(p.getCreated_at())
-                .matriculeOdc(p.getMatricule_odc())
+                .odcRegistrationNumber(p.getOdc_registration_number())
                 .firstName(p.getFirst_name())
                 .lastName(p.getLast_name())
                 .bio(p.getBio())
                 .cvPdfUrl(p.getCv_pdf_url())
                 .completionScore(p.getCompletion_score())
+                .photoUrl(p.getPhoto_url())
+                .job(p.getJob())
+                .centerOfInterest(p.getCenter_of_interest())
+                .city(p.getCity())
+                .whatsappPhone(p.getWhatsapp_phone())
+                .githubUrl(p.getGithub_url())
+                .linkedinUrl(p.getLinkedin_url())
                 .build();
     }
 }

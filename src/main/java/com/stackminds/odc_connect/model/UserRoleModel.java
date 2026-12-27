@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(
         name = "user_roles",
-        uniqueConstraints = @UniqueConstraint(name = "uk_user_roles_user_role", columnNames = {"id_utilisateur", "id_role"})
+        uniqueConstraints = @UniqueConstraint(name = "uk_user_roles_user_role", columnNames = {"user_id", "role_id"})
 )
 @Getter
 @Setter
@@ -28,19 +28,19 @@ public class UserRoleModel {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_utilisateur", nullable = false)
+    @JoinColumn(name = "user_id", nullable = false)
     private UserModel user;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_role", nullable = false)
+    @JoinColumn(name = "role_id", nullable = false)
     private RoleModel role;
 
     /** Administrateur ayant attribué le rôle (null pour l'attribution automatique à l'inscription). */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "attribue_par")
+    @JoinColumn(name = "assigned_by")
     private AdminModel assigned_by;
 
     @CreationTimestamp
-    @Column(name = "date_attribution", nullable = false, updatable = false)
+    @Column(name = "assigned_at", nullable = false, updatable = false)
     private LocalDateTime assigned_at;
 }

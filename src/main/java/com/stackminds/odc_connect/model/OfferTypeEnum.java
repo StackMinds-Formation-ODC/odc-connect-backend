@@ -1,8 +1,8 @@
 package com.stackminds.odc_connect.model;
 
 public enum OfferTypeEnum {
-  CDI,
-  CDD,
-  STAGE,
+  PERMANENT,
+  FIXED_TERM,
+  INTERNSHIP,
   FREELANCE,
 }

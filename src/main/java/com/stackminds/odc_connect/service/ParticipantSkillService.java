@@ -23,6 +23,7 @@ public class ParticipantSkillService {
     private final ParticipantSkillMapper participantSkillMapper;
     private final ParticipantService participantService;
     private final SkillService skillService;
+    private final ProfileCompletionService completion;
 
     private static final int MAX_SKILLS = 15;
 
@@ -39,7 +40,7 @@ public class ParticipantSkillService {
         ParticipantSkillModel saved = participantSkillRepository.save(
                 participantSkillMapper.toEntity(requestDTO, participant, skill));
         participant.getParticipant_skills().add(saved);
-        participant.calculateCompletionScore();
+        completion.refresh(participant);
         return participantSkillMapper.toResponseDTO(saved);
     }
 
@@ -65,8 +66,8 @@ public class ParticipantSkillService {
             throw new IllegalArgumentException("Un profil doit garder au moins une compétence");
         }
         participant.getParticipant_skills().remove(participantSkill);
-        participant.calculateCompletionScore();
         participantSkillRepository.delete(participantSkill);
+        completion.refresh(participant);
     }
 
     public ParticipantSkillResponseDTO getParticipantSkillById(Long id) {

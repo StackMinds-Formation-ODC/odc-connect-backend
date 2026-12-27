@@ -8,6 +8,6 @@ import org.springframework.data.repository.query.Param;
 public interface ParticipantRepository extends JpaRepository<ParticipantModel, Long> {
 
     // Requête explicite : « _ » dans un nom de méthode dérivée serait lu comme une traversée de propriété.
-    @Query("select count(p) > 0 from ParticipantModel p where p.matricule_odc = :matricule")
-    boolean matriculeExists(@Param("matricule") String matricule);
+    @Query("select count(p) > 0 from ParticipantModel p where p.odc_registration_number = :number")
+    boolean odcRegistrationNumberExists(@Param("number") String number);
 }

@@ -23,7 +23,7 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 @Configuration
-@EnableConfigurationProperties({CorsProperties.class, OtpProperties.class})
+@EnableConfigurationProperties({CorsProperties.class, OtpProperties.class, FileProperties.class})
 public class SecurityConfig {
 
 	@Bean
@@ -46,7 +46,8 @@ public class SecurityConfig {
 				.requestMatchers(HttpMethod.POST, "/api/registrations", "/api/registrations/otp",
 						"/api/registrations/otp/verification").permitAll()
 				.requestMatchers(HttpMethod.GET, "/api/skills/**").authenticated()
-				.requestMatchers(HttpMethod.GET, "/api/participants/me").hasRole(Roles.PARTICIPANT)
+				// Son propre profil uniquement : l'identifiant vient du jeton
+				.requestMatchers("/api/participants/me", "/api/participants/me/**").hasRole(Roles.PARTICIPANT)
 				// Tout le reste est réservé aux administrateurs tant que les règles de propriété n'existent pas
 				.anyRequest().hasRole(Roles.ADMIN))
 			.oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(rolesConverter())));

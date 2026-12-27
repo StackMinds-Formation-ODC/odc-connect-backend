@@ -30,7 +30,7 @@ public class ParticipantRequestDTO {
     private String password;
 
     @Size(max = 50, message = "Le matricule ODC ne doit pas dépasser 50 caractères")
-    private String matriculeOdc;
+    private String odcRegistrationNumber;
 
     @NotBlank(message = "Le prénom est obligatoire")
     @Size(max = 100, message = "Le prénom ne doit pas dépasser 100 caractères")
@@ -52,7 +52,7 @@ public class ParticipantRequestDTO {
     }
 
     /** Vide vaut absent : la contrainte d'unicité refuserait deux matricules vides. */
-    public String getMatriculeOdc() {
-        return matriculeOdc == null || matriculeOdc.isBlank() ? null : matriculeOdc;
+    public String getOdcRegistrationNumber() {
+        return odcRegistrationNumber == null || odcRegistrationNumber.isBlank() ? null : odcRegistrationNumber;
     }
 }

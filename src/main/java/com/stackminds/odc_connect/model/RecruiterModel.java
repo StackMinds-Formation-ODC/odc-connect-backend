@@ -19,19 +19,19 @@ import java.util.List;
 @NoArgsConstructor
 public class RecruiterModel extends UserModel {
 
-    @Column(name = "nom_entreprise", nullable = false, length = 150)
+    @Column(name = "company_name", nullable = false, length = 150)
     private String company_name;
 
-    @Column(name = "logo_entreprise", length = 500)
+    @Column(name = "company_logo", length = 500)
     private String company_logo;
 
-    @Column(name = "secteur", length = 100)
+    @Column(name = "sector", length = 100)
     private String sector;
 
-    @Column(name = "site_web", length = 255)
+    @Column(name = "website", length = 255)
     private String website;
 
-    @Column(name = "est_approuve", nullable = false)
+    @Column(name = "is_approved", nullable = false)
     private Boolean is_approved = false;
 
     @OneToMany(mappedBy = "recruiter")

@@ -9,7 +9,7 @@ import lombok.Setter;
 
 /** Code OTP d'inscription d'un numéro, puis preuve de sa vérification. Seuls des hachés sont stockés. */
 @Entity
-@Table(name = "codes_otp")
+@Table(name = "otp_codes")
 @Getter
 @Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -19,29 +19,29 @@ public class OtpModel {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
-	@Column(name = "telephone", nullable = false, unique = true, length = 20)
+	@Column(name = "phone", nullable = false, unique = true, length = 20)
 	private String phone;
 
 	/** Null dès que le code a servi ou a été annulé. */
-	@Column(name = "code_hache")
+	@Column(name = "code_hash")
 	private String codeHash;
 
-	@Column(name = "date_envoi", nullable = false)
+	@Column(name = "sent_at", nullable = false)
 	private Instant sentAt;
 
-	@Column(name = "date_expiration", nullable = false)
+	@Column(name = "expires_at", nullable = false)
 	private Instant expiresAt;
 
-	@Column(name = "tentatives", nullable = false)
+	@Column(name = "attempts", nullable = false)
 	private int attempts;
 
-	@Column(name = "date_blocage")
+	@Column(name = "locked_until")
 	private Instant lockedUntil;
 
-	@Column(name = "jeton_hache")
+	@Column(name = "token_hash")
 	private String tokenHash;
 
-	@Column(name = "jeton_expiration")
+	@Column(name = "token_expires_at")
 	private Instant tokenExpiresAt;
 
 	public OtpModel(String phone) {

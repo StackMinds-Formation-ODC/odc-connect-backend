@@ -13,29 +13,29 @@ import lombok.Setter;
 @Entity
 @Table(
         name = "participant_skills",
-        uniqueConstraints = @UniqueConstraint(name = "uk_participant_skills_participant_skill", columnNames = {"id_participant", "id_competence"})
+        uniqueConstraints = @UniqueConstraint(name = "uk_participant_skills_participant_skill", columnNames = {"participant_id", "skill_id"})
 )
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class ParticipantSkillModel {
+public class ParticipantSkillModel implements ProfileItem {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_participant", nullable = false)
+    @JoinColumn(name = "participant_id", nullable = false)
     private ParticipantModel participant;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "id_competence", nullable = false)
+    @JoinColumn(name = "skill_id", nullable = false)
     private SkillModel skill;
 
-    @Column(name = "niveau", nullable = false)
+    @Column(name = "level", nullable = false)
     private Integer level;
 
-    @Column(name = "annees_experience", nullable = false)
+    @Column(name = "years_experience", nullable = false)
     private Integer years_experience = 0;
 }
