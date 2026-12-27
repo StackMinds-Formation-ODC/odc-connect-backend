@@ -19,7 +19,7 @@ import java.util.List;
 @NoArgsConstructor
 public class ParticipantModel extends UserModel {
 
-    @Column(nullable = false, unique = true, length = 50)
+    @Column(unique = true, length = 50)
     private String matricule_odc;
 
     /** Entrée du vivier portant le même numéro (null si le numéro n'y figure pas). */

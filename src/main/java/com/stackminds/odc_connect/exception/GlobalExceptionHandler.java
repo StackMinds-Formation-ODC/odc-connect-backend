@@ -163,6 +163,42 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(status).body(errorResponse);
     }
 
+    /** Code OTP faux ou expiré (422). */
+    @ExceptionHandler(InvalidOtpException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidOtp(InvalidOtpException ex, HttpServletRequest request) {
+        return error(HttpStatus.UNPROCESSABLE_CONTENT, ex, request);
+    }
+
+    /** Trop de tentatives ou renvoi trop rapproché (429). */
+    @ExceptionHandler(OtpThrottledException.class)
+    public ResponseEntity<ErrorResponse> handleOtpThrottled(OtpThrottledException ex, HttpServletRequest request) {
+        return error(HttpStatus.TOO_MANY_REQUESTS, ex, request);
+    }
+
+    /** Création de compte sans numéro vérifié (403). */
+    @ExceptionHandler(PhoneNotVerifiedException.class)
+    public ResponseEntity<ErrorResponse> handlePhoneNotVerified(
+            PhoneNotVerifiedException ex, HttpServletRequest request) {
+        return error(HttpStatus.FORBIDDEN, ex, request);
+    }
+
+    /** Envoi de SMS impossible (503). */
+    @ExceptionHandler(SmsUnavailableException.class)
+    public ResponseEntity<ErrorResponse> handleSmsUnavailable(SmsUnavailableException ex, HttpServletRequest request) {
+        return error(HttpStatus.SERVICE_UNAVAILABLE, ex, request);
+    }
+
+    private ResponseEntity<ErrorResponse> error(HttpStatus status, Exception ex, HttpServletRequest request) {
+        ErrorResponse errorResponse = ErrorResponse.builder()
+                .timestamp(LocalDateTime.now())
+                .status(status.value())
+                .error(status.getReasonPhrase())
+                .message(ex.getMessage())
+                .path(request.getRequestURI())
+                .build();
+        return ResponseEntity.status(status).body(errorResponse);
+    }
+
     /**
      * Intercepte toute autre exception inattendue -> 500 INTERNAL_SERVER_ERROR.
      */

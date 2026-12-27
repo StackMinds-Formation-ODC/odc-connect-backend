@@ -29,7 +29,6 @@ public class ParticipantRequestDTO {
     @Size(min = 8, max = 72, message = "Le mot de passe doit contenir entre 8 et 72 caractères")
     private String password;
 
-    @NotBlank(message = "Le matricule ODC est obligatoire")
     @Size(max = 50, message = "Le matricule ODC ne doit pas dépasser 50 caractères")
     private String matriculeOdc;
 
@@ -50,5 +49,10 @@ public class ParticipantRequestDTO {
     /** Normalisé à la lecture : Jackson passe par le constructeur, pas par le setter. */
     public String getPhone() {
         return PhoneNumbers.normalize(phone);
+    }
+
+    /** Vide vaut absent : la contrainte d'unicité refuserait deux matricules vides. */
+    public String getMatriculeOdc() {
+        return matriculeOdc == null || matriculeOdc.isBlank() ? null : matriculeOdc;
     }
 }

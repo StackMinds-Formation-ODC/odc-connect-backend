@@ -28,3 +28,8 @@ odc:
     email: ${ODC_ADMIN_EMAIL:admin@gmail.com}
     password: ${ODC_ADMIN_PASSWORD:admin123}
     phone: ${ODC_ADMIN_PHONE:+22600000000}
+  # Pas de fournisseur SMS en développement : le code est journalisé et renvoyé à l'écran.
+  sms:
+    log-messages: true
+  otp:
+    expose-code: true

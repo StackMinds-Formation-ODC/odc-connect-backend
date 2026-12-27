@@ -9,11 +9,13 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -75,7 +77,9 @@ class VivierFlowTest {
 	}
 
 	private ResultActions register(String resource, String phone, String email, String matricule) throws Exception {
-		return mvc.perform(post("/api/" + resource).contentType(MediaType.APPLICATION_JSON).content("""
+		return mvc.perform(post("/api/" + resource)
+				.with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
+				.contentType(MediaType.APPLICATION_JSON).content("""
 				{"phone":"%s","email":"%s","password":"motdepasse1",
 				 "matriculeOdc":"%s","firstName":"Awa","lastName":"Sana","companyName":"Demo"}"""
 				.formatted(phone, email, matricule)));

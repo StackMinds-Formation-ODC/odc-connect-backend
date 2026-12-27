@@ -23,7 +23,7 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 @Configuration
-@EnableConfigurationProperties(CorsProperties.class)
+@EnableConfigurationProperties({CorsProperties.class, OtpProperties.class})
 public class SecurityConfig {
 
 	@Bean
@@ -40,8 +40,11 @@ public class SecurityConfig {
 			.authorizeHttpRequests(auth -> auth
 				// Sondes Docker / orchestrateur : sans authentification
 				.requestMatchers("/actuator/health/**", "/actuator/info").permitAll()
-				// Connexion et inscription (le compte créé reste PENDING) : par nature sans jeton
-				.requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/participants", "/api/recruiters").permitAll()
+				// Connexion et inscription (un compte recruteur créé reste PENDING) : par nature sans jeton
+				.requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/recruiters").permitAll()
+				// Inscription d'un participant : le numéro est prouvé par OTP avant toute création
+				.requestMatchers(HttpMethod.POST, "/api/registrations", "/api/registrations/otp",
+						"/api/registrations/otp/verification").permitAll()
 				.requestMatchers(HttpMethod.GET, "/api/skills/**").authenticated()
 				.requestMatchers(HttpMethod.GET, "/api/participants/me").hasRole(Roles.PARTICIPANT)
 				// Tout le reste est réservé aux administrateurs tant que les règles de propriété n'existent pas

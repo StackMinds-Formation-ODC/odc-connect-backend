@@ -18,6 +18,9 @@ Seed `R__020_seed_participants.sql` : 25 participants fictifs avec compte (mot d
 assumé avec `seeder-gestion.md` § 5 (« pas de comptes en base »), périmé depuis la décision 0005.
 Seed `R__030_seed_partenaires.sql` : les 7 entreprises partenaires, en comptes recruteurs validés (contacts fictifs).
 
+Inscription participant branchée sur l'API avec code OTP (décision 0007) : ce n'est plus une démonstration. Restent
+simulés côté front : récupération de mot de passe, offres et candidatures.
+
 ## Résumé
 
 Le dépôt est un **squelette Spring Boot** généré (Initializr) avec l'infrastructure en place (Docker, profils, sécurité JWT,

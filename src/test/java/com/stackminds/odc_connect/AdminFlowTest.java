@@ -8,10 +8,12 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -20,7 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Scénario métier : inscription, connexion de l'administrateur, refus motivé, contrôle des accès. */
+/** Scénario métier : validation des recruteurs, connexion directe des participants, contrôle des accès. */
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -33,9 +35,9 @@ class AdminFlowTest {
 
 	@Test
 	void shouldLetOnlyAdminDecideOnPendingAccounts() throws Exception {
-		String body = register().andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
-		int id = JsonPath.read(body, "$.id");
-		login("awa@example.invalid", "motdepasse1").andExpect(status().isForbidden());
+		int id = createdId(register());
+		int recruiterId = createdId(registerRecruiter());
+		login("rh@example.invalid", "motdepasse1").andExpect(status().isForbidden());
 		login("admin@gmail.com", "faux").andExpect(status().isUnauthorized());
 		mvc.perform(get("/api/participants")).andExpect(status().isUnauthorized());
 
@@ -44,11 +46,12 @@ class AdminFlowTest {
 				.andExpect(jsonPath("$.role").value("ADMIN"))
 				.andReturn().getResponse().getContentAsString(), "$.accessToken");
 
-		decide(token, id, "{\"status\":\"REJECTED\"}").andExpect(status().isBadRequest());
-		decide(token, id, "{\"status\":\"REJECTED\",\"comment\":\"Dossier incomplet\"}")
+		decide(token, recruiterId, "{\"status\":\"REJECTED\"}").andExpect(status().isBadRequest());
+		decide(token, recruiterId, "{\"status\":\"REJECTED\",\"comment\":\"Dossier incomplet\"}")
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.status").value("REJECTED"));
-		decide(token, id, "{\"status\":\"APPROVED\"}").andExpect(status().isOk());
+		decide(token, recruiterId, "{\"status\":\"APPROVED\"}").andExpect(status().isOk());
+		login("rh@example.invalid", "motdepasse1").andExpect(status().isOk());
 
 		String participant = JsonPath.read(login("awa@example.invalid", "motdepasse1")
 				.andReturn().getResponse().getContentAsString(), "$.accessToken");
@@ -79,9 +82,23 @@ class AdminFlowTest {
 	}
 
 	private ResultActions register() throws Exception {
-		return mvc.perform(post("/api/participants").contentType(MediaType.APPLICATION_JSON).content("""
+		// Création directe réservée à l'administration ; le parcours public est couvert par RegistrationFlowTest.
+		return mvc.perform(post("/api/participants")
+				.with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
+				.contentType(MediaType.APPLICATION_JSON).content("""
 				{"phone":"+22677125360","email":"awa@example.invalid","password":"motdepasse1",
 				 "matriculeOdc":"ODC-1","firstName":"Awa","lastName":"Sana"}"""));
+	}
+
+	private ResultActions registerRecruiter() throws Exception {
+		return mvc.perform(post("/api/recruiters").contentType(MediaType.APPLICATION_JSON).content("""
+				{"phone":"+22670000001","email":"rh@example.invalid","password":"motdepasse1",
+				 "companyName":"Demo"}"""));
+	}
+
+	private int createdId(ResultActions creation) throws Exception {
+		return JsonPath.read(creation.andExpect(status().isCreated())
+				.andReturn().getResponse().getContentAsString(), "$.id");
 	}
 
 	private ResultActions login(String identifier, String password) throws Exception {

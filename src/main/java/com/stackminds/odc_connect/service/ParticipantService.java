@@ -9,6 +9,7 @@ import com.stackminds.odc_connect.mapper.ParticipantMapper;
 import com.stackminds.odc_connect.model.ParticipantModel;
 import com.stackminds.odc_connect.repository.ParticipantRepository;
 import java.util.List;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -37,6 +38,8 @@ public class ParticipantService {
         participant.setPassword_hash(passwordEncoder.encode(requestDTO.getPassword()));
         participant.calculateCompletionScore();
         vivierService.link(participant);
+        // Numéro du vivier vérifié par OTP : le participant se connecte sans validation ODC.
+        participant.setStatus(AccountStatusEnum.APPROVED);
         return participantMapper.toResponseDTO(participantRepository.save(participant));
     }
 
@@ -59,7 +62,7 @@ public class ParticipantService {
         if (phoneChanged) {
             userService.checkPhoneAvailable(requestDTO.getPhone());
         }
-        if (!participant.getMatricule_odc().equals(requestDTO.getMatriculeOdc())
+        if (!Objects.equals(participant.getMatricule_odc(), requestDTO.getMatriculeOdc())
                 && participantRepository.matriculeExists(requestDTO.getMatriculeOdc())) {
             throw new DuplicateResourceException("Ce matricule ODC existe déjà : " + requestDTO.getMatriculeOdc());
         }
