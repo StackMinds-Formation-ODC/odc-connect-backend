@@ -88,3 +88,14 @@ Spring Boot en couches. Décisions 0001 à 0004 et journal du 2026-11-17 : voir 
   **Suppose une `V1` qui crée `users`** (pas encore écrite).
 - Les autres entités (User, Recruiter, Admin, Offer, Candidature, Role, Permission…) restent au format du premier jet
   (setters, champs `snake_case` en Java, `LocalDateTime`, pas de migration).
+
+## Mise à jour 2026-12-27 — couches Participant et Skill (branche `Latifatou`)
+
+- Style d'équipe suivi (comme Recruiter) : DTO en classes Lombok, `id` exposé, `ResourceNotFoundException` /
+  `DuplicateResourceException`.
+- `/api/skills` : CRUD du référentiel (nom unique sans tenir compte de la casse ; suppression refusée si un participant l'utilise).
+- `/api/participants` : inscription (e-mail, téléphone et matricule uniques, mot de passe BCrypt), liste, détail, mise à
+  jour du profil, suppression ; `PUT|DELETE /api/participants/{id}/skills/{skillId}` (ajout ou mise à jour, max 15).
+- `UserModel copy.java` supprimé (copie identique de `UserModel.java`) : **le projet compile de nouveau** (`mvn compile`).
+- Test unitaire `ParticipantServiceTest` (4 tests, OK). Aucun test d'intégration : Docker indisponible et pas de migration `V1` (users).
+- Pas encore branchable depuis le front : toutes les routes exigent un JWT (aucun IdP), pas de CORS, pas de migration `users`.

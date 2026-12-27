@@ -66,7 +66,7 @@ Constatés dans le code au 2026-11-17 (dépôt encore à l'état de squelette). 
   d'accès : ne jamais le copier dans le dépôt ni le commiter ; s'il a été partagé, le **révoquer** et en générer un autre.
 - **Dossier `.github/modernize/java-upgrade/`** (outil de migration Java) : `.gitignore` interne `**/*` ; sans rapport avec
   le build, à ignorer.
-- **Deux classes `UserModel` dans `model/`** (2026-12-20) : `UserModel.java` (simple, sans héritage) et `UserModel copy.java`
+- ~~**Deux classes `UserModel` dans `model/`**~~ (corrigé le 2026-12-27 : `UserModel copy.java` supprimé) (2026-12-20) : `UserModel.java` (simple, sans héritage) et `UserModel copy.java`
   (abstraite, `@Inheritance(JOINED)`, rôles). Deux types publics de même nom → **le projet ne compile pas**. La version
   « copy » est celle attendue par `ParticipantModel`/`RecruiterModel`/`AdminModel` (sous-tables jointes) : la garder,
   la renommer en `UserModel.java`, supprimer l'autre. Elle n'a pas encore de `publicId` : `ParticipantModel` n'a donc pas
