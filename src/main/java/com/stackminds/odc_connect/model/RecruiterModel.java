@@ -19,21 +19,28 @@ import java.util.List;
 @NoArgsConstructor
 public class RecruiterModel extends UserModel {
 
-    @Column(nullable = false, length = 150)
+    /** Nom sous lequel Orange Digital Center publie ; seul autorisé pour les offres freelance. */
+    public static final String ODC_COMPANY_NAME = "Orange Digital Center";
+
+    @Column(name = "company_name", nullable = false, length = 150)
     private String company_name;
 
-    @Column(length = 500)
+    @Column(name = "company_logo", length = 500)
     private String company_logo;
 
-    @Column(length = 100)
+    @Column(name = "sector", length = 100)
     private String sector;
 
-    @Column(length = 255)
+    @Column(name = "website", length = 255)
     private String website;
 
-    @Column(nullable = false)
+    @Column(name = "is_approved", nullable = false)
     private Boolean is_approved = false;
 
     @OneToMany(mappedBy = "recruiter")
     private List<OfferModel> offers = new ArrayList<>();
+
+    public boolean isOdc() {
+        return company_name != null && ODC_COMPANY_NAME.equalsIgnoreCase(company_name.strip());
+    }
 }

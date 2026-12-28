@@ -1,12 +1,7 @@
 # Production : tout vient de variables d'environnement
-# (SPRING_DATASOURCE_URL / _USERNAME / _PASSWORD, JWT_JWK_SET_URI).
+# (SPRING_DATASOURCE_URL / _USERNAME / _PASSWORD, JWT_SECRET, ODC_CORS_ALLOWED_ORIGINS, ODC_ADMIN_*).
 # Un démarrage sans ces variables échoue volontairement.
 spring:
-  security:
-    oauth2:
-      resourceserver:
-        jwt:
-          jwk-set-uri: ${JWT_JWK_SET_URI}
   jpa:
     show-sql: false
 
@@ -18,3 +13,13 @@ management:
 logging:
   level:
     root: INFO
+
+odc:
+  jwt:
+    secret: ${JWT_SECRET}
+  cors:
+    allowed-origins: ${ODC_CORS_ALLOWED_ORIGINS}
+  admin:
+    email: ${ODC_ADMIN_EMAIL}
+    password: ${ODC_ADMIN_PASSWORD}
+    phone: ${ODC_ADMIN_PHONE}

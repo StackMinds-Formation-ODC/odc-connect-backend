@@ -32,9 +32,9 @@ public class OfferSkillModel {
     @JoinColumn(name = "skill_id", nullable = false)
     private SkillModel skill;
 
-    @Column(nullable = false)
+    @Column(name = "is_required", nullable = false)
     private Boolean is_required = true;
 
-    @Column
+    @Column(name = "min_level")
     private Integer min_level;
 }

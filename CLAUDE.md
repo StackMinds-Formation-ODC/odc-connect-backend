@@ -121,16 +121,20 @@ Toujours exécuter depuis la racine du dépôt.
 ### Lancer l'application
 
 ```bash
+# docker-compose.yml et .env sont dans le dossier docker/, à côté du back et du front.
+cd ../docker
 cp .env.example .env                        # renseigner DB_PASSWORD (jamais versionné)
 
-# Tout en Docker (db + app, profil Spring `dev`) :
+# Tout en Docker (db + back + front sur http://localhost:4200, profil Spring `dev`) :
 docker compose --profile dev up --build
 
 # Ou : base en Docker + app sur la machine
 docker compose --profile dev up -d db
+cd ../odc-connect-backend
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev   # sans profil, aucune datasource -> échec au démarrage
 
-# Production (jar dans l'image, profil `prod`) :
+# Production (jar dans l'image, profil `prod`), depuis docker/ :
+cd ../docker
 docker compose --profile prod up --build -d             # exige DB_PASSWORD et JWT_JWK_SET_URI
 ```
 

@@ -2,6 +2,49 @@
 
 Mis à jour le 2026-11-17 (analyse initiale du code reçu).
 
+## Mise à jour du 2026-12-27
+
+Le code métier existe (les sections plus bas, du 2026-11-17, sont périmées). Ajouté ce jour : migration `V1__create_schema.sql`,
+connexion par jeton et rôles (décision 0005), premier administrateur, CORS, statut de compte `REJECTED` avec motif. Le
+tableau de bord administrateur du front lit et valide les participants via l'API. Un participant validé se connecte via
+l'API et lit son profil (`GET /api/participants/me`), en lecture seule. Reste en démonstration côté front : inscription,
+OTP, offres et candidatures. Les écrans Entreprises, Offres et Candidatures n'existent pas.
+
+Ajouté aussi : table `vivier` (migration `V2`) et seed de démo `db/seed/dev/R__010_seed_vivier.sql` (1000 numéros,
+rejoué à chaque démarrage en dev). Inscription participant réservée au vivier, un numéro par compte (indicatif 226 retiré),
+colonnes renommées en français (`V3`). En prod le vivier est vide. Voir décision 0006.
+
+Seed `R__020_seed_participants.sql` : 25 participants fictifs avec compte (mot de passe de dev `participant123`). Écart
+assumé avec `seeder-gestion.md` § 5 (« pas de comptes en base »), périmé depuis la décision 0005.
+Seed `R__030_seed_partenaires.sql` : les 7 entreprises partenaires, en comptes recruteurs validés (contacts fictifs).
+
+Inscription participant branchée sur l'API avec code OTP (décision 0007) : ce n'est plus une démonstration. Restent
+simulés côté front : récupération de mot de passe, offres et candidatures.
+
+**Profil participant** (décision 0008) : le participant complète son profil (informations, photo, CV,
+compétences, expériences, formations, projets, langues) via `/api/participants/me/...`.
+
+**Code en anglais** (décision 0009, migrations `V7` à `V9`) : tables et colonnes renommées en anglais, ce qui périme
+les noms français cités plus haut. Français réservé à l'affichage.
+
+## Mise à jour du 2026-12-28
+
+Types d'offre revenus à `CDD`, `CDI`, `STAGE`, `FREELANCE` (`V10`). **Affiche d'offre** : colonne `offers.poster_url`
+(`V11`), `PUT`/`GET`/`DELETE /api/offers/{id}/poster` (JPG, PNG, WEBP, 5 Mo), réservées aux administrateurs comme le
+reste de `/api/offers`. Changer l'affiche renvoie l'offre en modération. Sans affiche, le front montre
+`images/offers/default.svg`.
+Seed `R__030` : 5 entreprises fictives ajoutées aux 7 partenaires. **Les offres freelance sont réservées à Orange
+Digital Center** (`OfferService`, reconnu par le nom de l'entreprise).
+
+**Comptes entreprise** (décision 0010, `V12`) : créés par l'admin (écran « Entreprises »), mot de passe par défaut à
+changer à la première connexion, page `/entreprise/connexion`.
+
+**Espace entreprise** (décision 0011) : une seule page, `/entreprise`. Validation des offres sur `/admin/offres` ;
+les participants voient les offres publiées via l'API.
+
+**Candidatures** (décision 0012) : un participant au profil rempli à 50 % postule, suit ses candidatures ; l'entreprise
+consulte le profil de ses seuls candidats et répond, sur la page `/entreprise/candidatures/:id` (CV affiché dans la page). Elle filtre les présélectionnés et les convoque à un entretien.
+
 ## Résumé
 
 Le dépôt est un **squelette Spring Boot** généré (Initializr) avec l'infrastructure en place (Docker, profils, sécurité JWT,
@@ -76,15 +119,34 @@ Spring Boot en couches. Décisions 0001 à 0004 et journal du 2026-11-17 : voir 
 4. Première fonctionnalité de bout en bout (migration → model → … → tests) pour valider la checklist.
 5. Tagger `OdcConnectApplicationTests` `@Tag("integration")`.
 
-## Mise à jour 2026-12-20 — entités `model/` (branche `Latifatou`)
+**Référentiel des compétences** (`V13`) : 34 compétences classées par catégorie. Le formulaire d'offre les propose en
+cases à cocher ; les compétences sans catégorie (saisie libre des participants) n'y apparaissent pas.
 
-- Le chef d'équipe a poussé un premier jet de toutes les entités (`*Model`, commit `398a049`). Suffixe `Model` = choix d'équipe.
-- `SkillModel`, `ParticipantModel`, `ParticipantSkillModel` mis aux normes de `model/CLAUDE.md` : champs `camelCase` +
-  `@Column(name = "snake_case")`, plus de `@Setter`, constructeurs + méthodes métier (`addSkill`, `removeSkill`,
-  `updateProfile`, `changeCv`, `changeProficiency`, `rename`…), `publicId` UUID et `equals/hashCode` dessus (Skill,
-  ParticipantSkill), `Instant` pour les dates, collection exposée en lecture seule. Niveau de compétence borné à 1..5 (hypothèse).
-  `ParticipantModel.candidatures` (`@OneToMany` inverse) retiré : préférer une requête du repository de candidatures.
-- Première migration : `db/migration/V2__create_skills_and_participants.sql` (skills, participants, participant_skills).
-  **Suppose une `V1` qui crée `users`** (pas encore écrite).
-- Les autres entités (User, Recruiter, Admin, Offer, Candidature, Role, Permission…) restent au format du premier jet
-  (setters, champs `snake_case` en Java, `LocalDateTime`, pas de migration).
+## Mise à jour du 2026-12-28 : comptes sans validation
+
+L’administration ne valide plus les inscriptions : actions « Détail » et « Révoquer » (ou « Rétablir »), plus de colonne
+statut. Schéma en V14. Voir la décision 0013.
+
+Liste des participants paginée côté serveur : `GET /api/participants?page=0&size=20&search=` renvoie
+`{content, page, size, totalElements, totalPages}` (taille plafonnée à 100, tri par inscription), et les compteurs viennent
+de `GET /api/participants/stats`. Les deux sont réservés à l'administrateur.
+L'administration a une page Candidatures (`/admin/candidatures`, consultation seule), servie par
+`GET /api/applications?page=&size=&search=&status=` (mêmes règles de pagination).
+
+**Listes paginées** (2026-12-28) : toutes les routes qui renvoient une liste répondent par pages de 20,
+`{content, page, size, totalElements, totalPages}` (`?page=&size=`, plafond 100, tri imposé par le serveur, voir
+`service/Paging`). Ce n'est plus un tableau JSON. Les filtres et recherches se font côté serveur. Compteurs :
+`GET /api/recruiters/me/offers/stats` et `GET /api/participants/me/applications/stats`. Les listes imbriquées dans un
+DTO (profil d'un candidat) restent complètes.
+
+**Retrait d'une offre** (2026-12-28) : `POST /api/offers/{id}/unpublish` (administrateur) remet une offre publiée et non
+expirée en attente de validation. `OfferExpiryService` passe en `EXPIRED` les offres publiées dont la date limite est
+dépassée, à minuit et au démarrage ; la date limite est incluse.
+
+**Compte administrateur** (2026-12-28, `V15`) : `admins.first_name` et `admins.last_name`. `GET`/`PUT /api/admins/me`
+(nom, e-mail, téléphone) ; le mot de passe passe par `POST /api/auth/password`. `AdminBootstrap` ne crée le premier
+administrateur que si la base n'en a aucun, pour ne pas recréer le compte de départ quand son e-mail a changé.
+
+**Envoi des SMS** (2026-12-28, décision 0014) : `IkoddiSmsSender`, actif avec `odc.sms.provider=ikoddi`, une clé
+d'API et l'identifiant d'organisation. Sans cela, rien ne change. Testé contre un serveur simulé seulement : aucun SMS
+réel n'a été envoyé par l'application.

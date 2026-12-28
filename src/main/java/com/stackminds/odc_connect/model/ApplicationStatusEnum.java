@@ -1,6 +1,6 @@
 package com.stackminds.odc_connect.model;
 
-public enum CandidatureStatusEnum {
+public enum ApplicationStatusEnum {
   SENT,
   VIEWED,
   SHORTLISTED,

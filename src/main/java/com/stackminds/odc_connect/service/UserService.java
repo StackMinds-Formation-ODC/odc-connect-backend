@@ -1,10 +1,14 @@
 package com.stackminds.odc_connect.service;
 
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Pageable;
+import com.stackminds.odc_connect.dto.PageResponseDTO;
 import com.stackminds.odc_connect.dto.UserRequestDTO;
 import com.stackminds.odc_connect.dto.UserResponseDTO;
 import com.stackminds.odc_connect.exception.DuplicateResourceException;
 import com.stackminds.odc_connect.exception.ResourceNotFoundException;
 import com.stackminds.odc_connect.mapper.UserMapper;
+import com.stackminds.odc_connect.model.ParticipantModel;
 import com.stackminds.odc_connect.model.UserModel;
 import com.stackminds.odc_connect.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -12,7 +16,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 
 /**
  * Logique métier commune à tous les utilisateurs.
@@ -25,12 +28,11 @@ public class UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+    private final VivierService vivierService;
 
-    public List<UserResponseDTO> getAllUsers() {
-        return userRepository.findAll()
-                .stream()
-                .map(userMapper::toResponseDTO)
-                .toList();
+    public PageResponseDTO<UserResponseDTO> getAllUsers(Pageable pageable) {
+        return PageResponseDTO.from(userRepository.findAll(Paging.sorted(pageable, Sort.by("id")))
+                .map(userMapper::toResponseDTO));
     }
 
     public UserResponseDTO getUserById(Long id) {
@@ -49,10 +51,14 @@ public class UserService {
         if (!user.getEmail().equals(requestDTO.getEmail())) {
             checkEmailAvailable(requestDTO.getEmail());
         }
-        if (!user.getPhone().equals(requestDTO.getPhone())) {
+        boolean phoneChanged = !user.getPhone().equals(requestDTO.getPhone());
+        if (phoneChanged) {
             checkPhoneAvailable(requestDTO.getPhone());
         }
         userMapper.updateEntity(requestDTO, user);
+        if (phoneChanged && user instanceof ParticipantModel participant) {
+            vivierService.link(participant);
+        }
         user.setPassword_hash(passwordEncoder.encode(requestDTO.getPassword()));
         return userMapper.toResponseDTO(userRepository.save(user));
     }

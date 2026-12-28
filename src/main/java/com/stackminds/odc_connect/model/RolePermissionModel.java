@@ -36,6 +36,6 @@ public class RolePermissionModel {
     private PermissionModel permission;
 
     @CreationTimestamp
-    @Column(nullable = false, updatable = false)
+    @Column(name = "granted_at", nullable = false, updatable = false)
     private LocalDateTime granted_at;
 }
