@@ -25,7 +25,7 @@ public class OfferModel {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 200)
+    @Column(name = "title", nullable = false, length = 200)
     private String title;
 
     @Column(nullable = false, length = 5000)
@@ -35,28 +35,32 @@ public class OfferModel {
     @Column(nullable = false, length = 20)
     private OfferTypeEnum type;
 
+    /** Affiche de l'offre (nom du fichier enregistré) ; null : l'affiche par défaut est affichée. */
+    @Column(name = "poster_url")
+    private String poster_url;
+
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(name = "presence_type", nullable = false, length = 20)
     private OfferPresenceTypeEnum presence_type;
 
-    @Column(length = 100)
+    @Column(name = "city", length = 100)
     private String city;
 
-    @Column(nullable = false)
+    @Column(name = "deadline", nullable = false)
     private LocalDate deadline;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 30)
+    @Column(name = "status", nullable = false, length = 30)
     private OfferStatusEnum status = OfferStatusEnum.PENDING_MODERATION;
 
     @CreationTimestamp
-    @Column(nullable = false, updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime created_at;
 
-    @Column
+    @Column(name = "moderated_at")
     private LocalDateTime moderated_at;
 
-    @Column(length = 500)
+    @Column(name = "moderation_comment", length = 500)
     private String moderation_comment;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -72,7 +76,7 @@ public class OfferModel {
     private List<OfferSkillModel> offer_skills = new ArrayList<>();
 
     @OneToMany(mappedBy = "offer")
-    private List<CandidatureModel> candidatures = new ArrayList<>();
+    private List<ApplicationModel> applications = new ArrayList<>();
 
     /** Vrai si la date limite est strictement antérieure à aujourd'hui. */
     public Boolean isExpired() {

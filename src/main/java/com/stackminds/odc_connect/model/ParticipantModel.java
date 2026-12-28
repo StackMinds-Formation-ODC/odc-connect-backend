@@ -1,122 +1,89 @@
 package com.stackminds.odc_connect.model;
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.PrimaryKeyJoinColumn;
-import jakarta.persistence.Table;
-import lombok.AccessLevel;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.Arrays;
 import java.util.List;
 
 /**
  * Participant (apprenant) ODC à la recherche d'opportunités.
- * Sous-classe de {@link UserModel} (héritage JOINED) : la table {@code participants} partage la clé {@code id} de {@code users}.
- * Les champs du compte (e-mail, téléphone, statut…) sont portés par {@link UserModel}.
  */
 @Entity
 @Table(name = "participants")
 @PrimaryKeyJoinColumn(name = "id")
 @Getter
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Setter
+@NoArgsConstructor
 public class ParticipantModel extends UserModel {
 
-	/** Nombre de critères pris en compte dans le score de complétion. */
-	private static final int COMPLETION_CRITERIA = 5;
+    @Column(unique = true, length = 50)
+    private String odc_registration_number;
 
-	@Column(name = "matricule_odc", nullable = false, unique = true, updatable = false, length = 50)
-	private String matriculeOdc;
+    /** Entrée du vivier portant le même numéro (null si le numéro n'y figure pas). */
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "vivier_id", unique = true)
+    private VivierModel vivier;
 
-	@Column(name = "first_name", nullable = false, length = 100)
-	private String firstName;
+    @Column(name = "first_name", nullable = false, length = 100)
+    private String first_name;
 
-	@Column(name = "last_name", nullable = false, length = 100)
-	private String lastName;
+    @Column(name = "last_name", nullable = false, length = 100)
+    private String last_name;
 
-	@Column(length = 2000)
-	private String bio;
+    @Column(name = "bio", length = 2000)
+    private String bio;
 
-	@Column(name = "cv_pdf_url", length = 500)
-	private String cvPdfUrl;
+    @Column(name = "cv_pdf_url", length = 500)
+    private String cv_pdf_url;
 
-	@Column(name = "completion_score", nullable = false)
-	private int completionScore;
+    /** Nom du fichier enregistré sur le serveur, comme cv_pdf_url. */
+    @Column(name = "photo_url", length = 500)
+    private String photo_url;
 
-	@Getter(AccessLevel.NONE)
-	@OneToMany(mappedBy = "participant", cascade = CascadeType.ALL, orphanRemoval = true)
-	private List<ParticipantSkillModel> participantSkills = new ArrayList<>();
+    @Column(name = "job", length = 150)
+    private String job;
 
-	public ParticipantModel(String matriculeOdc, String firstName, String lastName) {
-		this.matriculeOdc = requireText(matriculeOdc, "Le matricule ODC est obligatoire");
-		this.firstName = requireText(firstName, "Le prénom est obligatoire");
-		this.lastName = requireText(lastName, "Le nom est obligatoire");
-		calculateCompletionScore();
-	}
+    @Column(name = "center_of_interest", length = 500)
+    private String center_of_interest;
 
-	/** Compétences du participant, en lecture seule : passer par {@link #addSkill} / {@link #removeSkill}. */
-	public List<ParticipantSkillModel> getParticipantSkills() {
-		return Collections.unmodifiableList(participantSkills);
-	}
+    @Column(name = "city", length = 100)
+    private String city;
 
-	/** Met à jour l'identité et la présentation du participant. */
-	public void updateProfile(String firstName, String lastName, String bio) {
-		this.firstName = requireText(firstName, "Le prénom est obligatoire");
-		this.lastName = requireText(lastName, "Le nom est obligatoire");
-		this.bio = bio;
-		calculateCompletionScore();
-	}
+    @Column(name = "whatsapp_phone", length = 20)
+    private String whatsapp_phone;
 
-	/** Associe le CV (URL du PDF stocké) ; {@code null} le retire. */
-	public void changeCv(String cvPdfUrl) {
-		this.cvPdfUrl = cvPdfUrl;
-		calculateCompletionScore();
-	}
+    @Column(name = "github_url", length = 255)
+    private String github_url;
 
-	/**
-	 * Ajoute une compétence au profil. Le doublon et la limite de 15 compétences sont vérifiés
-	 * par le service avant l'appel (la base rejette aussi le doublon).
-	 */
-	public ParticipantSkillModel addSkill(SkillModel skill, int level, int yearsExperience) {
-		ParticipantSkillModel participantSkill = new ParticipantSkillModel(this, skill, level, yearsExperience);
-		participantSkills.add(participantSkill);
-		calculateCompletionScore();
-		return participantSkill;
-	}
+    @Column(name = "linkedin_url", length = 255)
+    private String linkedin_url;
 
-	/** Retire une compétence du profil (la ligne est supprimée grâce à {@code orphanRemoval}). */
-	public void removeSkill(SkillModel skill) {
-		participantSkills.removeIf(ps -> ps.getSkill().equals(skill));
-		calculateCompletionScore();
-	}
+    @Column(name = "completion_score", nullable = false)
+    private Integer completion_score = 0;
 
-	/**
-	 * Recalcule le score de complétion du profil (0-100) : 5 critères pondérés à parts égales
-	 * (prénom, nom, bio, CV, au moins une compétence). Pondération à valider avec le cahier des charges.
-	 */
-	public int calculateCompletionScore() {
-		int filled = 0;
-		if (hasText(firstName)) filled++;
-		if (hasText(lastName)) filled++;
-		if (hasText(bio)) filled++;
-		if (hasText(cvPdfUrl)) filled++;
-		if (!participantSkills.isEmpty()) filled++;
-		this.completionScore = filled * 100 / COMPLETION_CRITERIA;
-		return completionScore;
-	}
+    @OneToMany(mappedBy = "participant", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<ParticipantSkillModel> participant_skills = new ArrayList<>();
 
-	private static boolean hasText(String value) {
-		return value != null && !value.isBlank();
-	}
+    @OneToMany(mappedBy = "participant", cascade = CascadeType.REMOVE)
+    private List<ApplicationModel> applications = new ArrayList<>();
 
-	private static String requireText(String value, String message) {
-		if (!hasText(value)) {
-			throw new IllegalArgumentException(message);
-		}
-		return value.strip();
-	}
+    /**
+     * Recalcule le score de complétion du profil (0-100). Toutes les informations personnelles et
+     * professionnelles comptent à parts égales ; une liste compte dès sa première entrée.
+     *
+     * @param lists une valeur par liste du profil : contient-elle au moins une entrée ?
+     */
+    public void calculateCompletionScore(boolean... lists) {
+        String[] values = {first_name, last_name, getPhone(), getEmail(), photo_url, job, bio, city,
+                center_of_interest, whatsapp_phone, github_url, linkedin_url, cv_pdf_url};
+        int filled = (int) Arrays.stream(values).filter(value -> value != null && !value.isBlank()).count();
+        for (boolean list : lists) {
+            if (list) filled++;
+        }
+        this.completion_score = filled * 100 / (values.length + lists.length);
+    }
 }

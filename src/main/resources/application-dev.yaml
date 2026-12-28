@@ -5,6 +5,9 @@ spring:
     password: ${DB_PASSWORD:change-me}
   jpa:
     show-sql: true
+  flyway:
+    # Ajoute les données de démo ; la prod garde le défaut (db/migration seul)
+    locations: classpath:db/migration,classpath:db/seed/dev
 
 management:
   endpoint:
@@ -14,3 +17,19 @@ management:
 logging:
   level:
     com.stackminds: DEBUG
+
+# Valeurs de développement uniquement : ne jamais les réutiliser en production.
+odc:
+  jwt:
+    secret: ${JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
+  cors:
+    allowed-origins: ${ODC_CORS_ALLOWED_ORIGINS:http://localhost:4200}
+  admin:
+    email: ${ODC_ADMIN_EMAIL:admin@gmail.com}
+    password: ${ODC_ADMIN_PASSWORD:admin123}
+    phone: ${ODC_ADMIN_PHONE:+22600000000}
+  # Pas de fournisseur SMS en développement : le code est journalisé et renvoyé à l'écran.
+  sms:
+    log-messages: true
+  otp:
+    expose-code: true

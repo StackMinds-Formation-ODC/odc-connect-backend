@@ -41,6 +41,6 @@ public class UserRoleModel {
     private AdminModel assigned_by;
 
     @CreationTimestamp
-    @Column(nullable = false, updatable = false)
+    @Column(name = "assigned_at", nullable = false, updatable = false)
     private LocalDateTime assigned_at;
 }

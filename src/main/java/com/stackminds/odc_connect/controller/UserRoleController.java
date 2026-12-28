@@ -1,5 +1,8 @@
 package com.stackminds.odc_connect.controller;
 
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.domain.Pageable;
+import com.stackminds.odc_connect.dto.PageResponseDTO;
 import com.stackminds.odc_connect.dto.UserRoleRequestDTO;
 import com.stackminds.odc_connect.dto.UserRoleResponseDTO;
 import com.stackminds.odc_connect.service.UserRoleService;
@@ -16,7 +19,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/user-roles")
@@ -31,8 +33,9 @@ public class UserRoleController {
     }
 
     @GetMapping
-    public ResponseEntity<List<UserRoleResponseDTO>> getRolesByUser(@RequestParam("userId") Long userId) {
-        return ResponseEntity.ok(userRoleService.getRolesByUser(userId));
+    public ResponseEntity<PageResponseDTO<UserRoleResponseDTO>> getRolesByUser(
+            @RequestParam("userId") Long userId, @PageableDefault(size = 20) Pageable pageable) {
+        return ResponseEntity.ok(userRoleService.getRolesByUser(userId, pageable));
     }
 
     @GetMapping("/{id}")

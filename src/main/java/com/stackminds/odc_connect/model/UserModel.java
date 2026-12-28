@@ -27,29 +27,33 @@ public abstract class UserModel {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 20)
+    @Column(name = "phone", nullable = false, unique = true, length = 20)
     private String phone;
 
-    @Column(nullable = false, unique = true, length = 254)
+    @Column(name = "email", nullable = false, unique = true, length = 254)
     private String email;
 
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
-    @Column(nullable = false)
+    @Column(name = "password_hash", nullable = false)
     private String password_hash;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(name = "status", nullable = false, length = 20)
     private AccountStatusEnum status = AccountStatusEnum.PENDING;
 
+    /** Mot de passe par défaut encore en place : le compte n'a accès qu'à son changement. */
+    @Column(name = "must_change_password", nullable = false)
+    private Boolean must_change_password = false;
+
     @CreationTimestamp
-    @Column(nullable = false, updatable = false)
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime created_at;
 
     /** Renseignée à la validation du compte par un administrateur (null tant que le compte est PENDING). */
-    @Column
+    @Column(name = "validated_at")
     private LocalDateTime validated_at;
 
-    @Column(length = 500)
+    @Column(name = "validation_comment", length = 500)
     private String validation_comment;
 
     /** Administrateur ayant validé le compte. */
