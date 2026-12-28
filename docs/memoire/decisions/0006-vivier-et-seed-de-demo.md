@@ -1,6 +1,6 @@
 # 0006 — Table `vivier`, numéros de téléphone et colonnes en français
 
-Date : 2026-12-27 · Statut : **adoptée**
+Date : 2026-12-27 · Statut : **adoptée** (point 4 et noms de colonnes remplacés par la décision 0009)
 
 ## Décisions
 

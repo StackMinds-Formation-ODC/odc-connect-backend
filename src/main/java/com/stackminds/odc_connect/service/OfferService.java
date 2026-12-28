@@ -8,6 +8,7 @@ import com.stackminds.odc_connect.mapper.OfferMapper;
 import com.stackminds.odc_connect.model.AccountStatusEnum;
 import com.stackminds.odc_connect.model.OfferModel;
 import com.stackminds.odc_connect.model.OfferStatusEnum;
+import com.stackminds.odc_connect.model.OfferTypeEnum;
 import com.stackminds.odc_connect.model.RecruiterModel;
 import com.stackminds.odc_connect.repository.OfferRepository;
 import java.time.LocalDateTime;
@@ -25,6 +26,7 @@ public class OfferService {
     private final OfferMapper offerMapper;
     private final RecruiterService recruiterService;
     private final AdminService adminService;
+    private final FileStorageService files;
 
     @Transactional
     public OfferResponseDTO createOffer(Long recruiterId, OfferRequestDTO requestDTO) {
@@ -32,9 +34,17 @@ public class OfferService {
         if (recruiter.getStatus() != AccountStatusEnum.APPROVED) {
             throw new IllegalArgumentException("Le compte recruteur n'est pas validé");
         }
+        checkFreelanceIsFromOdc(requestDTO.getType(), recruiter);
         OfferModel offer = offerMapper.toEntity(requestDTO);
         offer.setRecruiter(recruiter);
         return offerMapper.toResponseDTO(offerRepository.save(offer));
+    }
+
+    private static void checkFreelanceIsFromOdc(OfferTypeEnum type, RecruiterModel recruiter) {
+        if (type == OfferTypeEnum.FREELANCE && !recruiter.isOdc()) {
+            throw new IllegalArgumentException(
+                    "Les offres freelance sont réservées à " + RecruiterModel.ODC_COMPANY_NAME);
+        }
     }
 
     /** Les deux filtres sont facultatifs et cumulables. */
@@ -57,6 +67,7 @@ public class OfferService {
     @Transactional
     public OfferResponseDTO updateOffer(Long id, OfferRequestDTO requestDTO) {
         OfferModel offer = getOfferEntityById(id);
+        checkFreelanceIsFromOdc(requestDTO.getType(), offer.getRecruiter());
         offerMapper.updateEntity(requestDTO, offer);
         resetModeration(offer);
         return offerMapper.toResponseDTO(offer);
@@ -96,9 +107,35 @@ public class OfferService {
         offer.setModeration_comment(null);
     }
 
+    /** La nouvelle affiche renvoie l'offre en modération, comme toute modification. */
+    @Transactional
+    public OfferResponseDTO replacePoster(Long id, byte[] content) {
+        OfferModel offer = getOfferEntityById(id);
+        files.deleteAfterCommit(offer.getPoster_url());
+        offer.setPoster_url(files.store(FileKind.POSTER, content));
+        resetModeration(offer);
+        return offerMapper.toResponseDTO(offer);
+    }
+
+    /** L'offre revient à l'affiche par défaut. */
+    @Transactional
+    public OfferResponseDTO removePoster(Long id) {
+        OfferModel offer = getOfferEntityById(id);
+        files.deleteAfterCommit(offer.getPoster_url());
+        offer.setPoster_url(null);
+        resetModeration(offer);
+        return offerMapper.toResponseDTO(offer);
+    }
+
+    public FileStorageService.StoredFile readPoster(Long id) {
+        return files.load(getOfferEntityById(id).getPoster_url());
+    }
+
     @Transactional
     public void deleteOffer(Long id) {
-        offerRepository.delete(getOfferEntityById(id));
+        OfferModel offer = getOfferEntityById(id);
+        files.deleteAfterCommit(offer.getPoster_url());
+        offerRepository.delete(offer);
     }
 
     public OfferResponseDTO getOfferById(Long id) {

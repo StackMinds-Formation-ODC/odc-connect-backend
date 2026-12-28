@@ -3,6 +3,7 @@ package com.stackminds.odc_connect.service;
 import com.stackminds.odc_connect.dto.OwnProfileRequestDTO;
 import com.stackminds.odc_connect.dto.ParticipantResponseDTO;
 import com.stackminds.odc_connect.mapper.ParticipantMapper;
+import com.stackminds.odc_connect.model.InterestEnum;
 import com.stackminds.odc_connect.model.ParticipantModel;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -31,7 +32,7 @@ public class OwnProfileService {
 		participant.setBio(request.bio());
 		participant.setJob(request.job());
 		participant.setCity(request.city());
-		participant.setCenter_of_interest(request.centerOfInterest());
+		participant.setCenter_of_interest(InterestEnum.join(request.centerOfInterest()));
 		participant.setWhatsapp_phone(request.whatsappPhone());
 		participant.setGithub_url(request.githubUrl());
 		participant.setLinkedin_url(request.linkedinUrl());

@@ -35,6 +35,10 @@ public class OfferModel {
     @Column(nullable = false, length = 20)
     private OfferTypeEnum type;
 
+    /** Affiche de l'offre (nom du fichier enregistré) ; null : l'affiche par défaut est affichée. */
+    @Column(name = "poster_url")
+    private String poster_url;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "presence_type", nullable = false, length = 20)
     private OfferPresenceTypeEnum presence_type;

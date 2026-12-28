@@ -29,6 +29,7 @@ public class OfferMapper {
                 .title(offer.getTitle())
                 .description(offer.getDescription())
                 .type(offer.getType())
+                .posterUrl(offer.getPoster_url())
                 .presenceType(offer.getPresence_type())
                 .city(offer.getCity())
                 .deadline(offer.getDeadline())
@@ -39,6 +40,7 @@ public class OfferMapper {
                 .recruiterId(offer.getRecruiter().getId())
                 .companyName(offer.getRecruiter().getCompany_name())
                 .moderatedById(offer.getModerated_by() != null ? offer.getModerated_by().getId() : null)
+                .skills(offer.getOffer_skills().stream().map(item -> item.getSkill().getName()).sorted().toList())
                 .build();
     }
 }

@@ -1,5 +1,7 @@
 package com.stackminds.odc_connect.dto;
 
+import com.stackminds.odc_connect.model.InterestEnum;
+import java.util.List;
 import com.stackminds.odc_connect.model.AccountStatusEnum;
 import java.time.LocalDateTime;
 import lombok.AllArgsConstructor;
@@ -28,7 +30,7 @@ public class ParticipantResponseDTO {
     private Integer completionScore;
     private String photoUrl;
     private String job;
-    private String centerOfInterest;
+    private List<InterestEnum> centerOfInterest;
     private String city;
     private String whatsappPhone;
     private String githubUrl;

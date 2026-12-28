@@ -24,6 +24,25 @@ simulés côté front : récupération de mot de passe, offres et candidatures.
 **Profil participant** (décision 0008) : le participant complète son profil (informations, photo, CV,
 compétences, expériences, formations, projets, langues) via `/api/participants/me/...`.
 
+**Code en anglais** (décision 0009, migrations `V7` à `V9`) : tables et colonnes renommées en anglais, ce qui périme
+les noms français cités plus haut. Français réservé à l'affichage.
+
+## Mise à jour du 2026-12-28
+
+Types d'offre revenus à `CDD`, `CDI`, `STAGE`, `FREELANCE` (`V10`). **Affiche d'offre** : colonne `offers.poster_url`
+(`V11`), `PUT`/`GET`/`DELETE /api/offers/{id}/poster` (JPG, PNG, WEBP, 5 Mo), réservées aux administrateurs comme le
+reste de `/api/offers`. Changer l'affiche renvoie l'offre en modération. Sans affiche, le front montre
+`images/offers/default.svg`.
+Seed `R__030` : 5 entreprises fictives ajoutées aux 7 partenaires. **Les offres freelance sont réservées à Orange
+Digital Center** (`OfferService`, reconnu par le nom de l'entreprise).
+
+**Comptes entreprise** (décision 0010, `V12`) : créés par l'admin (écran « Entreprises »), mot de passe par défaut à
+changer à la première connexion, page `/entreprise/connexion`.
+
+**Espace entreprise** (décision 0011) : une seule page, `/entreprise` ; pas d'accès aux profils des participants.
+Validation des offres sur `/admin/offres` ; les participants voient les offres publiées via l'API. Les candidatures
+restent à brancher.
+
 ## Résumé
 
 Le dépôt est un **squelette Spring Boot** généré (Initializr) avec l'infrastructure en place (Docker, profils, sécurité JWT,
@@ -97,3 +116,6 @@ Spring Boot en couches. Décisions 0001 à 0004 et journal du 2026-11-17 : voir 
 3. Ajouter `security/JwtAuthConverter` (rôles de l'IdP) et décider du format des rôles (voir `PIEGES.md`).
 4. Première fonctionnalité de bout en bout (migration → model → … → tests) pour valider la checklist.
 5. Tagger `OdcConnectApplicationTests` `@Tag("integration")`.
+
+**Référentiel des compétences** (`V13`) : 34 compétences classées par catégorie. Le formulaire d'offre les propose en
+cases à cocher ; les compétences sans catégorie (saisie libre des participants) n'y apparaissent pas.

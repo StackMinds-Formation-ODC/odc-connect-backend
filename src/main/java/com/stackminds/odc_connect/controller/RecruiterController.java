@@ -2,6 +2,7 @@ package com.stackminds.odc_connect.controller;
 
 import com.stackminds.odc_connect.dto.RecruiterRequestDTO;
 import com.stackminds.odc_connect.dto.RecruiterResponseDTO;
+import com.stackminds.odc_connect.security.CurrentUser;
 import com.stackminds.odc_connect.service.RecruiterService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -24,15 +25,23 @@ import java.util.List;
 public class RecruiterController {
 
     private final RecruiterService recruiterService;
+    private final CurrentUser currentUser;
 
     @PostMapping
     public ResponseEntity<RecruiterResponseDTO> createRecruiter(@Valid @RequestBody RecruiterRequestDTO requestDTO) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(recruiterService.createRecruiter(requestDTO));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(recruiterService.createRecruiter(currentUser.id(), requestDTO));
     }
 
     @GetMapping
     public ResponseEntity<List<RecruiterResponseDTO>> getAllRecruiters() {
         return ResponseEntity.ok(recruiterService.getAllRecruiters());
+    }
+
+    /** L'entreprise connectée lit son propre compte. */
+    @GetMapping("/me")
+    public ResponseEntity<RecruiterResponseDTO> getOwnAccount() {
+        return ResponseEntity.ok(recruiterService.getRecruiterById(currentUser.id()));
     }
 
     @GetMapping("/{id}")

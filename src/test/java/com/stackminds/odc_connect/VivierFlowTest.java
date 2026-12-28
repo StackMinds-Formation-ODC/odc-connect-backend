@@ -28,7 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class VivierFlowTest {
 
 	private static final String PARTNERS = "select count(*) from recruiters r join users u on u.id = r.id "
-			+ "where u.email like 'contact@%.example.invalid' and r.is_approved";
+			+ "where u.email like '%@gmail.com' and r.is_approved";
 
 	private static final String DEMO_LINKED = "select count(*) from participants p join users u on u.id = p.id "
 			+ "where u.email like 'participant__@example.invalid' and p.vivier_id is not null";
@@ -50,14 +50,13 @@ class VivierFlowTest {
 						.content("{\"identifier\":\"participant01@example.invalid\",\"password\":\"participant123\"}"))
 				.andExpect(status().isOk());
 
-		assertThat(count(PARTNERS)).isEqualTo(7);
+		assertThat(count(PARTNERS)).isEqualTo(12);
 		mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
-						.content("{\"identifier\":\"contact@aiobi.example.invalid\",\"password\":\"partenaire123\"}"))
+						.content("{\"identifier\":\"aiobi@gmail.com\",\"password\":\"password123\"}"))
 				.andExpect(status().isOk());
 
 		register("participants", "+22665072479", "linked@vivier.invalid", "VIV-1").andExpect(status().isCreated());
 		register("participants", "65072479", "bis@vivier.invalid", "VIV-2").andExpect(status().isConflict());
-		register("recruiters", "0022665072479", "rh@vivier.invalid", "VIV-3").andExpect(status().isConflict());
 		register("participants", "+22600000001", "unknown@vivier.invalid", "VIV-4")
 				.andExpect(status().isUnprocessableContent());
 		assertThat(count("select count(*) from users where email like '%@vivier.invalid'")).isEqualTo(1);
@@ -73,7 +72,7 @@ class VivierFlowTest {
 		assertThat(count("select count(*) from vivier")).isEqualTo(1000);
 		assertThat(count(linked)).isEqualTo(1);
 		assertThat(count(DEMO_LINKED)).isEqualTo(25);
-		assertThat(count(PARTNERS)).isEqualTo(7);
+		assertThat(count(PARTNERS)).isEqualTo(12);
 	}
 
 	private ResultActions register(String resource, String phone, String email, String number) throws Exception {
@@ -81,7 +80,7 @@ class VivierFlowTest {
 				.with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
 				.contentType(MediaType.APPLICATION_JSON).content("""
 				{"phone":"%s","email":"%s","password":"motdepasse1",
-				 "matriculeOdc":"%s","firstName":"Awa","lastName":"Sana","companyName":"Demo"}"""
+				 "odcRegistrationNumber":"%s","firstName":"Awa","lastName":"Sana","companyName":"Demo"}"""
 				.formatted(phone, email, number)));
 	}
 

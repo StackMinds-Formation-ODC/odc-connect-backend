@@ -12,7 +12,7 @@ import lombok.Setter;
 
 /**
  * Données de création ou de mise à jour d'un recruteur.
- * Le statut du compte et l'approbation ne sont pas choisis par le client.
+ * Le mot de passe, le statut du compte et l'approbation ne sont pas choisis par le client.
  */
 @Getter
 @Setter
@@ -24,14 +24,10 @@ public class RecruiterRequestDTO {
     @Pattern(regexp = "^\\+?[0-9]{8,19}$", message = "Le téléphone n'est pas valide")
     private String phone;
 
-    @NotBlank(message = "L'email est obligatoire")
+    /** Facultatif à la création : « nomdelentreprise@gmail.com » par défaut. */
     @Email(message = "L'email n'est pas valide")
     @Size(max = 254, message = "L'email ne doit pas dépasser 254 caractères")
     private String email;
-
-    @NotBlank(message = "Le mot de passe est obligatoire")
-    @Size(min = 8, max = 72, message = "Le mot de passe doit contenir entre 8 et 72 caractères")
-    private String password;
 
     @NotBlank(message = "Le nom de l'entreprise est obligatoire")
     @Size(max = 150, message = "Le nom de l'entreprise ne doit pas dépasser 150 caractères")

@@ -25,4 +25,7 @@ public class RecruiterResponseDTO {
     private String sector;
     private String website;
     private Boolean approved;
+    private Boolean mustChangePassword;
+    /** Seule Orange Digital Center publie des offres freelance. */
+    private Boolean freelanceAllowed;
 }

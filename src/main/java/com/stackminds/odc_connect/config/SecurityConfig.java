@@ -40,8 +40,15 @@ public class SecurityConfig {
 			.authorizeHttpRequests(auth -> auth
 				// Sondes Docker / orchestrateur : sans authentification
 				.requestMatchers("/actuator/health/**", "/actuator/info").permitAll()
-				// Connexion et inscription (un compte recruteur créé reste PENDING) : par nature sans jeton
-				.requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/recruiters").permitAll()
+				// Connexion : par nature sans jeton. Les comptes entreprise sont créés par un administrateur.
+				.requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+				// Seule route ouverte au compte dont le mot de passe par défaut est à changer
+				.requestMatchers(HttpMethod.POST, "/api/auth/password").authenticated()
+				// Espace entreprise : l'identifiant vient du jeton
+				.requestMatchers("/api/recruiters/me", "/api/recruiters/me/**").hasRole(Roles.RECRUITER)
+				// Offres validées par un administrateur
+				.requestMatchers(HttpMethod.GET, "/api/offers/published", "/api/offers/published/**")
+						.hasRole(Roles.PARTICIPANT)
 				// Inscription d'un participant : le numéro est prouvé par OTP avant toute création
 				.requestMatchers(HttpMethod.POST, "/api/registrations", "/api/registrations/otp",
 						"/api/registrations/otp/verification").permitAll()

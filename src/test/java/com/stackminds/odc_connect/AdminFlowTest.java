@@ -36,8 +36,6 @@ class AdminFlowTest {
 	@Test
 	void shouldLetOnlyAdminDecideOnPendingAccounts() throws Exception {
 		int id = createdId(register());
-		int recruiterId = createdId(registerRecruiter());
-		login("rh@example.invalid", "motdepasse1").andExpect(status().isForbidden());
 		login("admin@gmail.com", "faux").andExpect(status().isUnauthorized());
 		mvc.perform(get("/api/participants")).andExpect(status().isUnauthorized());
 
@@ -46,12 +44,14 @@ class AdminFlowTest {
 				.andExpect(jsonPath("$.role").value("ADMIN"))
 				.andReturn().getResponse().getContentAsString(), "$.accessToken");
 
-		decide(token, recruiterId, "{\"status\":\"REJECTED\"}").andExpect(status().isBadRequest());
+		int recruiterId = createdId(registerRecruiter(token));
+		decide(token, recruiterId, "{\"status\":\"SUSPENDED\"}").andExpect(status().isOk());
+		login("rh@example.invalid", "password123").andExpect(status().isForbidden());
+		// Un compte déjà traité ne peut plus être refusé.
 		decide(token, recruiterId, "{\"status\":\"REJECTED\",\"comment\":\"Dossier incomplet\"}")
-				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.status").value("REJECTED"));
+				.andExpect(status().isBadRequest());
 		decide(token, recruiterId, "{\"status\":\"APPROVED\"}").andExpect(status().isOk());
-		login("rh@example.invalid", "motdepasse1").andExpect(status().isOk());
+		login("rh@example.invalid", "password123").andExpect(status().isOk());
 
 		String participant = JsonPath.read(login("awa@example.invalid", "motdepasse1")
 				.andReturn().getResponse().getContentAsString(), "$.accessToken");
@@ -87,13 +87,14 @@ class AdminFlowTest {
 				.with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
 				.contentType(MediaType.APPLICATION_JSON).content("""
 				{"phone":"+22677125360","email":"awa@example.invalid","password":"motdepasse1",
-				 "matriculeOdc":"ODC-1","firstName":"Awa","lastName":"Sana"}"""));
+				 "odcRegistrationNumber":"ODC-1","firstName":"Awa","lastName":"Sana"}"""));
 	}
 
-	private ResultActions registerRecruiter() throws Exception {
-		return mvc.perform(post("/api/recruiters").contentType(MediaType.APPLICATION_JSON).content("""
-				{"phone":"+22670000001","email":"rh@example.invalid","password":"motdepasse1",
-				 "companyName":"Demo"}"""));
+	private ResultActions registerRecruiter(String adminToken) throws Exception {
+		return mvc.perform(post("/api/recruiters")
+				.header("Authorization", "Bearer " + adminToken)
+				.contentType(MediaType.APPLICATION_JSON).content("""
+				{"phone":"+22670000001","email":"rh@example.invalid","companyName":"Demo"}"""));
 	}
 
 	private int createdId(ResultActions creation) throws Exception {

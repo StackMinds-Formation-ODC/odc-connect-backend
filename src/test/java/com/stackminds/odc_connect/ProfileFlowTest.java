@@ -52,12 +52,20 @@ class ProfileFlowTest {
 
 		send(awa, put(ME), """
 				{"firstName":"Awa","lastName":"Sana","email":"awa@profil.invalid","job":"Développeuse",
-				 "city":"Ouagadougou","centerOfInterest":"Histoire","whatsappPhone":"+226 60 00 00 00",
+				 "city":"Ouagadougou","centerOfInterest":["HISTORY","SPORT"],"whatsappPhone":"+226 60 00 00 00",
 				 "githubUrl":"github.com/awa","linkedinUrl":""}""")
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.githubUrl").value("https://github.com/awa"))
 				.andExpect(jsonPath("$.linkedinUrl").isEmpty());
 		assertCompletion(awa, 9);
+		send(awa, get(ME)).andExpect(jsonPath("$.centerOfInterest[0]").value("HISTORY"));
+		// 3 centres d'intérêt au maximum, pris dans la liste.
+		for (String refused : new String[] {"[\"SPORT\",\"CINEMA\",\"MUSIC\",\"DANCE\"]", "[\"PECHE\"]"}) {
+			send(awa, put(ME), """
+					{"firstName":"Awa","lastName":"Sana","email":"awa@profil.invalid","centerOfInterest":%s}"""
+					.formatted(refused))
+					.andExpect(status().isBadRequest());
+		}
 		send(awa, put(ME), """
 				{"firstName":"Awa","lastName":"Sana","email":"awa@profil.invalid","githubUrl":"javascript:alert(1)"}""")
 				.andExpect(status().isBadRequest());
@@ -69,7 +77,7 @@ class ProfileFlowTest {
 		add(awa, "experiences", "{\"type\":\"EVENT\",\"title\":\"Conférence\",\"startDate\":\"2026-11-01\"}");
 		add(awa, "formations", "{\"degree\":\"Ingénieur\",\"school\":\"EPO\",\"startYear\":2025,\"endYear\":2026}");
 		add(awa, "projects", "{\"name\":\"ODC Connect\",\"technologies\":\"Angular\"}");
-		add(awa, "langages", "{\"name\":\"Mooré\",\"level\":\"NATIVE\"}");
+		add(awa, "languages", "{\"name\":\"Mooré\",\"level\":\"NATIVE\"}");
 		int skill = add(awa, "skills", "{\"name\":\"Docker\",\"level\":3}");
 		add(issa, "skills", "{\"name\":\"docker\",\"level\":1}");
 		send(awa, post(ME + "/skills"), "{\"name\":\"DOCKER\",\"level\":2}").andExpect(status().isConflict());
@@ -89,8 +97,8 @@ class ProfileFlowTest {
 		send(awa, delete(ME + "/experiences/" + experience)).andExpect(status().isNoContent());
 		// Il reste une expérience : la liste compte toujours.
 		assertCompletion(awa, 14);
-		int language = add(awa, "langages", "{\"name\":\"Français\",\"level\":\"FLUENT\"}");
-		send(awa, delete(ME + "/langages/" + language)).andExpect(status().isNoContent());
+		int language = add(awa, "languages", "{\"name\":\"Français\",\"level\":\"FLUENT\"}");
+		send(awa, delete(ME + "/languages/" + language)).andExpect(status().isNoContent());
 		send(awa, delete(ME + "/skills/" + skill)).andExpect(status().isNoContent());
 		assertCompletion(awa, 13);
 		add(awa, "skills", "{\"name\":\"Docker\",\"level\":2}");
@@ -113,7 +121,7 @@ class ProfileFlowTest {
 
 		send(awa, put(ME), """
 				{"firstName":"Awa","lastName":"Sana","email":"awa@profil.invalid","job":"Développeuse",
-				 "city":"Ouagadougou","centerOfInterest":"Histoire","whatsappPhone":"+226 60 00 00 00",
+				 "city":"Ouagadougou","centerOfInterest":["HISTORY","SPORT"],"whatsappPhone":"+226 60 00 00 00",
 				 "githubUrl":"github.com/awa","linkedinUrl":"linkedin.com/in/awa","bio":"Bonjour"}""");
 		upload(awa, "cv", pdf);
 		assertCompletion(awa, 18);

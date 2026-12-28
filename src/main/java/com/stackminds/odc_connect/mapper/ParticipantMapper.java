@@ -2,6 +2,7 @@ package com.stackminds.odc_connect.mapper;
 
 import com.stackminds.odc_connect.dto.ParticipantRequestDTO;
 import com.stackminds.odc_connect.dto.ParticipantResponseDTO;
+import com.stackminds.odc_connect.model.InterestEnum;
 import com.stackminds.odc_connect.model.ParticipantModel;
 import org.springframework.stereotype.Component;
 
@@ -39,7 +40,7 @@ public class ParticipantMapper {
                 .completionScore(p.getCompletion_score())
                 .photoUrl(p.getPhoto_url())
                 .job(p.getJob())
-                .centerOfInterest(p.getCenter_of_interest())
+                .centerOfInterest(InterestEnum.parse(p.getCenter_of_interest()))
                 .city(p.getCity())
                 .whatsappPhone(p.getWhatsapp_phone())
                 .githubUrl(p.getGithub_url())

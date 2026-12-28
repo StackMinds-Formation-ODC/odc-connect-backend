@@ -20,7 +20,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 @Service
 public class FileStorageService {
 
-	private static final Pattern STORED_NAME = Pattern.compile("(photo|cv)-[0-9a-f-]{36}\\.(pdf|jpg|png|webp)");
+	private static final Pattern STORED_NAME = Pattern.compile("(photo|cv|poster|logo)-[0-9a-f-]{36}\\.(pdf|jpg|png|webp)");
 	private static final Map<String, String> CONTENT_TYPES = Map.of(
 			"pdf", "application/pdf", "jpg", "image/jpeg", "png", "image/png", "webp", "image/webp");
 

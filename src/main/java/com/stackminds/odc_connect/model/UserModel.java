@@ -41,6 +41,10 @@ public abstract class UserModel {
     @Column(name = "status", nullable = false, length = 20)
     private AccountStatusEnum status = AccountStatusEnum.PENDING;
 
+    /** Mot de passe par défaut encore en place : le compte n'a accès qu'à son changement. */
+    @Column(name = "must_change_password", nullable = false)
+    private Boolean must_change_password = false;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime created_at;

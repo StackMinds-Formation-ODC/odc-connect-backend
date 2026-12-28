@@ -38,6 +38,8 @@ public class RecruiterMapper {
                 .sector(recruiter.getSector())
                 .website(recruiter.getWebsite())
                 .approved(recruiter.getIs_approved())
+                .mustChangePassword(recruiter.getMust_change_password())
+                .freelanceAllowed(recruiter.isOdc())
                 .build();
     }
 }

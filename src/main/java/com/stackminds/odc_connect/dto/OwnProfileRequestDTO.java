@@ -1,9 +1,12 @@
 package com.stackminds.odc_connect.dto;
 
+import com.stackminds.odc_connect.model.InterestEnum;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import java.util.List;
+import java.util.Objects;
 
 /** Ce qu'un participant modifie lui-même ; le numéro, prouvé par OTP, n'en fait pas partie. */
 public record OwnProfileRequestDTO(
@@ -14,8 +17,8 @@ public record OwnProfileRequestDTO(
 		@Size(max = 2000, message = "La présentation ne doit pas dépasser 2000 caractères") String bio,
 		@Size(max = 150, message = "Le titre ne doit pas dépasser 150 caractères") String job,
 		@Size(max = 100, message = "La ville ne doit pas dépasser 100 caractères") String city,
-		@Size(max = 500, message = "Les centres d'intérêt ne doivent pas dépasser 500 caractères")
-		String centerOfInterest,
+		@Size(max = InterestEnum.MAX_PER_PARTICIPANT, message = "Choisissez 3 centres d'intérêt au maximum")
+		List<InterestEnum> centerOfInterest,
 		@Pattern(regexp = "^\\+?[0-9 ]{8,20}$", message = "Le numéro WhatsApp n'est pas valide") String whatsappPhone,
 		@Size(max = 255) @Pattern(regexp = Inputs.WEB_URL, message = "L'adresse GitHub n'est pas valide")
 		String githubUrl,
@@ -29,7 +32,9 @@ public record OwnProfileRequestDTO(
 		bio = Inputs.text(bio);
 		job = Inputs.text(job);
 		city = Inputs.text(city);
-		centerOfInterest = Inputs.text(centerOfInterest);
+		centerOfInterest = centerOfInterest == null
+				? List.of()
+				: centerOfInterest.stream().filter(Objects::nonNull).distinct().toList();
 		whatsappPhone = Inputs.text(whatsappPhone);
 		githubUrl = Inputs.url(githubUrl);
 		linkedinUrl = Inputs.url(linkedinUrl);

@@ -19,6 +19,9 @@ import java.util.List;
 @NoArgsConstructor
 public class RecruiterModel extends UserModel {
 
+    /** Nom sous lequel Orange Digital Center publie ; seul autorisé pour les offres freelance. */
+    public static final String ODC_COMPANY_NAME = "Orange Digital Center";
+
     @Column(name = "company_name", nullable = false, length = 150)
     private String company_name;
 
@@ -36,4 +39,8 @@ public class RecruiterModel extends UserModel {
 
     @OneToMany(mappedBy = "recruiter")
     private List<OfferModel> offers = new ArrayList<>();
+
+    public boolean isOdc() {
+        return company_name != null && ODC_COMPANY_NAME.equalsIgnoreCase(company_name.strip());
+    }
 }

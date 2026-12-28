@@ -89,7 +89,7 @@ class RegistrationFlowTest {
 		String otherToken = JsonPath.read(verifyCode(OTHER_PHONE, sentCode(OTHER_PHONE))
 				.andReturn().getResponse().getContentAsString(), "$.verificationToken");
 		register(OTHER_PHONE, otherToken, "autre@inscription.invalid").andExpect(status().isCreated())
-				.andExpect(jsonPath("$.matriculeOdc").value(nullValue()));
+				.andExpect(jsonPath("$.odcRegistrationNumber").value(nullValue()));
 	}
 
 	@Test

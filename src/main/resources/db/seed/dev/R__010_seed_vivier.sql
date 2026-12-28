@@ -132,7 +132,7 @@ ON CONFLICT (phone) DO NOTHING;
 
 -- Relie les participants inscrits avant l'arrivée de leur numéro dans le vivier.
 UPDATE participants p
-SET id_vivier = v.id
+SET vivier_id = v.id
 FROM users u
 JOIN vivier v ON v.phone = u.phone
-WHERE u.id = p.id AND p.id_vivier IS NULL;
+WHERE u.id = p.id AND p.vivier_id IS NULL;
