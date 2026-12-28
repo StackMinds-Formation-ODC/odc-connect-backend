@@ -1,5 +1,8 @@
 package com.stackminds.odc_connect.controller;
 
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.domain.Pageable;
+import com.stackminds.odc_connect.dto.PageResponseDTO;
 import com.stackminds.odc_connect.dto.RecruiterRequestDTO;
 import com.stackminds.odc_connect.dto.RecruiterResponseDTO;
 import com.stackminds.odc_connect.security.CurrentUser;
@@ -17,7 +20,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/recruiters")
@@ -34,8 +36,9 @@ public class RecruiterController {
     }
 
     @GetMapping
-    public ResponseEntity<List<RecruiterResponseDTO>> getAllRecruiters() {
-        return ResponseEntity.ok(recruiterService.getAllRecruiters());
+    public ResponseEntity<PageResponseDTO<RecruiterResponseDTO>> getAllRecruiters(
+            @PageableDefault(size = 20) Pageable pageable) {
+        return ResponseEntity.ok(recruiterService.getAllRecruiters(pageable));
     }
 
     /** L'entreprise connectée lit son propre compte. */

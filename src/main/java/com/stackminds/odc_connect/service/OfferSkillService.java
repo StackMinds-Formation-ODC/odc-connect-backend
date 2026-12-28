@@ -1,5 +1,8 @@
 package com.stackminds.odc_connect.service;
 
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Pageable;
+import com.stackminds.odc_connect.dto.PageResponseDTO;
 import com.stackminds.odc_connect.dto.OfferSkillRequestDTO;
 import com.stackminds.odc_connect.dto.OfferSkillResponseDTO;
 import com.stackminds.odc_connect.exception.DuplicateResourceException;
@@ -9,7 +12,6 @@ import com.stackminds.odc_connect.model.OfferModel;
 import com.stackminds.odc_connect.model.OfferSkillModel;
 import com.stackminds.odc_connect.model.SkillModel;
 import com.stackminds.odc_connect.repository.OfferSkillRepository;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,9 +38,10 @@ public class OfferSkillService {
         return offerSkillMapper.toResponseDTO(saved);
     }
 
-    public List<OfferSkillResponseDTO> getSkillsByOffer(Long offerId) {
+    public PageResponseDTO<OfferSkillResponseDTO> getSkillsByOffer(Long offerId, Pageable pageable) {
         offerService.getOfferEntityById(offerId);
-        return offerSkillRepository.findByOfferId(offerId).stream().map(offerSkillMapper::toResponseDTO).toList();
+        return PageResponseDTO.from(offerSkillRepository.findByOfferId(offerId, Paging.sorted(pageable, Sort.by("id")))
+                .map(offerSkillMapper::toResponseDTO));
     }
 
     @Transactional

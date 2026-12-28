@@ -1,10 +1,12 @@
 package com.stackminds.odc_connect.controller;
 
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.domain.Pageable;
+import com.stackminds.odc_connect.dto.PageResponseDTO;
 import com.stackminds.odc_connect.dto.ParticipantSkillRequestDTO;
 import com.stackminds.odc_connect.dto.ParticipantSkillResponseDTO;
 import com.stackminds.odc_connect.service.ParticipantSkillService;
 import jakarta.validation.Valid;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -31,8 +33,9 @@ public class ParticipantSkillController {
     }
 
     @GetMapping
-    public ResponseEntity<List<ParticipantSkillResponseDTO>> getSkillsByParticipant(@RequestParam(name = "participantId") Long participantId) {
-        return ResponseEntity.ok(participantSkillService.getSkillsByParticipant(participantId));
+    public ResponseEntity<PageResponseDTO<ParticipantSkillResponseDTO>> getSkillsByParticipant(
+            @RequestParam(name = "participantId") Long participantId, @PageableDefault(size = 20) Pageable pageable) {
+        return ResponseEntity.ok(participantSkillService.getSkillsByParticipant(participantId, pageable));
     }
 
     @GetMapping("/{id}")

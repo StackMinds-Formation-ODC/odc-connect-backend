@@ -1,5 +1,8 @@
 package com.stackminds.odc_connect.service;
 
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Pageable;
+import com.stackminds.odc_connect.dto.PageResponseDTO;
 import com.stackminds.odc_connect.dto.RolePermissionRequestDTO;
 import com.stackminds.odc_connect.dto.RolePermissionResponseDTO;
 import com.stackminds.odc_connect.exception.DuplicateResourceException;
@@ -9,7 +12,6 @@ import com.stackminds.odc_connect.model.PermissionModel;
 import com.stackminds.odc_connect.model.RoleModel;
 import com.stackminds.odc_connect.model.RolePermissionModel;
 import com.stackminds.odc_connect.repository.RolePermissionRepository;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,9 +37,10 @@ public class RolePermissionService {
         return rolePermissionMapper.toResponseDTO(saved);
     }
 
-    public List<RolePermissionResponseDTO> getPermissionsByRole(Long roleId) {
+    public PageResponseDTO<RolePermissionResponseDTO> getPermissionsByRole(Long roleId, Pageable pageable) {
         roleService.getRoleEntityById(roleId);
-        return rolePermissionRepository.findByRoleId(roleId).stream().map(rolePermissionMapper::toResponseDTO).toList();
+        return PageResponseDTO.from(rolePermissionRepository.findByRoleId(roleId, Paging.sorted(pageable, Sort.by("id")))
+                .map(rolePermissionMapper::toResponseDTO));
     }
 
     @Transactional

@@ -35,4 +35,6 @@ public class OfferResponseDTO {
     private String companyName;
     private Long moderatedById;
     private List<String> skills;
+    /** Renseigné pour les seules offres publiées auxquelles le participant connecté a postulé. */
+    private SentApplicationDTO application;
 }

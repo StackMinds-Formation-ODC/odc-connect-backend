@@ -1,5 +1,8 @@
 package com.stackminds.odc_connect.service;
 
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Pageable;
+import com.stackminds.odc_connect.dto.PageResponseDTO;
 import com.stackminds.odc_connect.dto.RecruiterRequestDTO;
 import com.stackminds.odc_connect.dto.RecruiterResponseDTO;
 import com.stackminds.odc_connect.exception.DuplicateResourceException;
@@ -17,7 +20,6 @@ import org.springframework.util.StringUtils;
 
 import java.text.Normalizer;
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Locale;
 
 /**
@@ -74,11 +76,9 @@ public class RecruiterService {
         return local + "@gmail.com";
     }
 
-    public List<RecruiterResponseDTO> getAllRecruiters() {
-        return recruiterRepository.findAll()
-                .stream()
-                .map(recruiterMapper::toResponseDTO)
-                .toList();
+    public PageResponseDTO<RecruiterResponseDTO> getAllRecruiters(Pageable pageable) {
+        return PageResponseDTO.from(recruiterRepository.findAll(Paging.sorted(pageable, Sort.by("id")))
+                .map(recruiterMapper::toResponseDTO));
     }
 
     public RecruiterResponseDTO getRecruiterById(Long id) {

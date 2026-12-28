@@ -1,12 +1,15 @@
 package com.stackminds.odc_connect.controller;
 
 import com.stackminds.odc_connect.security.CurrentUser;
+import com.stackminds.odc_connect.dto.PageResponseDTO;
 import com.stackminds.odc_connect.dto.ParticipantRequestDTO;
 import com.stackminds.odc_connect.dto.ParticipantResponseDTO;
+import com.stackminds.odc_connect.dto.ParticipantStatsResponseDTO;
 import com.stackminds.odc_connect.service.ParticipantService;
 import jakarta.validation.Valid;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -16,6 +19,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -32,8 +36,15 @@ public class ParticipantController {
     }
 
     @GetMapping
-    public ResponseEntity<List<ParticipantResponseDTO>> getAllParticipants() {
-        return ResponseEntity.ok(participantService.getAllParticipants());
+    public ResponseEntity<PageResponseDTO<ParticipantResponseDTO>> getParticipants(
+            @RequestParam(defaultValue = "") String search,
+            @PageableDefault(size = 20) Pageable pageable) {
+        return ResponseEntity.ok(participantService.getParticipants(search, pageable));
+    }
+
+    @GetMapping("/stats")
+    public ResponseEntity<ParticipantStatsResponseDTO> getStats() {
+        return ResponseEntity.ok(participantService.getStats());
     }
 
     @GetMapping("/me")

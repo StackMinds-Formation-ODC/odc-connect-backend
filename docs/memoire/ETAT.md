@@ -39,9 +39,11 @@ Digital Center** (`OfferService`, reconnu par le nom de l'entreprise).
 **Comptes entreprise** (décision 0010, `V12`) : créés par l'admin (écran « Entreprises »), mot de passe par défaut à
 changer à la première connexion, page `/entreprise/connexion`.
 
-**Espace entreprise** (décision 0011) : une seule page, `/entreprise` ; pas d'accès aux profils des participants.
-Validation des offres sur `/admin/offres` ; les participants voient les offres publiées via l'API. Les candidatures
-restent à brancher.
+**Espace entreprise** (décision 0011) : une seule page, `/entreprise`. Validation des offres sur `/admin/offres` ;
+les participants voient les offres publiées via l'API.
+
+**Candidatures** (décision 0012) : un participant au profil rempli à 50 % postule, suit ses candidatures ; l'entreprise
+consulte le profil de ses seuls candidats et répond, sur la page `/entreprise/candidatures/:id` (CV affiché dans la page). Elle filtre les présélectionnés et les convoque à un entretien.
 
 ## Résumé
 
@@ -119,3 +121,32 @@ Spring Boot en couches. Décisions 0001 à 0004 et journal du 2026-11-17 : voir 
 
 **Référentiel des compétences** (`V13`) : 34 compétences classées par catégorie. Le formulaire d'offre les propose en
 cases à cocher ; les compétences sans catégorie (saisie libre des participants) n'y apparaissent pas.
+
+## Mise à jour du 2026-12-28 : comptes sans validation
+
+L’administration ne valide plus les inscriptions : actions « Détail » et « Révoquer » (ou « Rétablir »), plus de colonne
+statut. Schéma en V14. Voir la décision 0013.
+
+Liste des participants paginée côté serveur : `GET /api/participants?page=0&size=20&search=` renvoie
+`{content, page, size, totalElements, totalPages}` (taille plafonnée à 100, tri par inscription), et les compteurs viennent
+de `GET /api/participants/stats`. Les deux sont réservés à l'administrateur.
+L'administration a une page Candidatures (`/admin/candidatures`, consultation seule), servie par
+`GET /api/applications?page=&size=&search=&status=` (mêmes règles de pagination).
+
+**Listes paginées** (2026-12-28) : toutes les routes qui renvoient une liste répondent par pages de 20,
+`{content, page, size, totalElements, totalPages}` (`?page=&size=`, plafond 100, tri imposé par le serveur, voir
+`service/Paging`). Ce n'est plus un tableau JSON. Les filtres et recherches se font côté serveur. Compteurs :
+`GET /api/recruiters/me/offers/stats` et `GET /api/participants/me/applications/stats`. Les listes imbriquées dans un
+DTO (profil d'un candidat) restent complètes.
+
+**Retrait d'une offre** (2026-12-28) : `POST /api/offers/{id}/unpublish` (administrateur) remet une offre publiée et non
+expirée en attente de validation. `OfferExpiryService` passe en `EXPIRED` les offres publiées dont la date limite est
+dépassée, à minuit et au démarrage ; la date limite est incluse.
+
+**Compte administrateur** (2026-12-28, `V15`) : `admins.first_name` et `admins.last_name`. `GET`/`PUT /api/admins/me`
+(nom, e-mail, téléphone) ; le mot de passe passe par `POST /api/auth/password`. `AdminBootstrap` ne crée le premier
+administrateur que si la base n'en a aucun, pour ne pas recréer le compte de départ quand son e-mail a changé.
+
+**Envoi des SMS** (2026-12-28, décision 0014) : `IkoddiSmsSender`, actif avec `odc.sms.provider=ikoddi`, une clé
+d'API et l'identifiant d'organisation. Sans cela, rien ne change. Testé contre un serveur simulé seulement : aucun SMS
+réel n'a été envoyé par l'application.

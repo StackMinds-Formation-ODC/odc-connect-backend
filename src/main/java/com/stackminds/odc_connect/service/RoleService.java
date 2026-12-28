@@ -1,5 +1,8 @@
 package com.stackminds.odc_connect.service;
 
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Pageable;
+import com.stackminds.odc_connect.dto.PageResponseDTO;
 import com.stackminds.odc_connect.dto.RoleRequestDTO;
 import com.stackminds.odc_connect.dto.RoleResponseDTO;
 import com.stackminds.odc_connect.exception.DuplicateResourceException;
@@ -7,7 +10,6 @@ import com.stackminds.odc_connect.exception.ResourceNotFoundException;
 import com.stackminds.odc_connect.mapper.RoleMapper;
 import com.stackminds.odc_connect.model.RoleModel;
 import com.stackminds.odc_connect.repository.RoleRepository;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,8 +28,9 @@ public class RoleService {
         return roleMapper.toResponseDTO(roleRepository.save(roleMapper.toEntity(requestDTO)));
     }
 
-    public List<RoleResponseDTO> getAllRoles() {
-        return roleRepository.findAll().stream().map(roleMapper::toResponseDTO).toList();
+    public PageResponseDTO<RoleResponseDTO> getAllRoles(Pageable pageable) {
+        return PageResponseDTO.from(roleRepository.findAll(Paging.sorted(pageable, Sort.by("id")))
+                .map(roleMapper::toResponseDTO));
     }
 
     @Transactional

@@ -13,7 +13,8 @@ Date : 2026-12-28.
 - Les participants connectés lisent les offres publiées et non expirées (`/api/offers/published`). Les offres de
   démonstration ne restent que pour le compte de démonstration.
 - **Les entreprises ne voient pas les profils des participants** (ni liste, ni coordonnées, ni CV). Un premier
-  accès a été retiré le jour même, à la demande du porteur du projet.
+  accès a été retiré le jour même, à la demande du porteur du projet. *(Modifié par la décision 0012 : elles voient
+  le profil de leurs seuls candidats.)*
 - L'espace entreprise tient sur une seule page (`/entreprise`) : offres, profil, logo, mot de passe.
 
 ## Limites connues

@@ -1,16 +1,19 @@
 package com.stackminds.odc_connect.service;
 
 import com.stackminds.odc_connect.model.AccountStatusEnum;
+import com.stackminds.odc_connect.dto.PageResponseDTO;
 import com.stackminds.odc_connect.dto.ParticipantRequestDTO;
 import com.stackminds.odc_connect.dto.ParticipantResponseDTO;
+import com.stackminds.odc_connect.dto.ParticipantStatsResponseDTO;
 import com.stackminds.odc_connect.exception.DuplicateResourceException;
 import com.stackminds.odc_connect.exception.ResourceNotFoundException;
 import com.stackminds.odc_connect.mapper.ParticipantMapper;
 import com.stackminds.odc_connect.model.ParticipantModel;
 import com.stackminds.odc_connect.repository.ParticipantRepository;
-import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -46,8 +49,18 @@ public class ParticipantService {
         return participantMapper.toResponseDTO(saved);
     }
 
-    public List<ParticipantResponseDTO> getAllParticipants() {
-        return participantRepository.findAll().stream().map(participantMapper::toResponseDTO).toList();
+    /** Le tri est imposé (ordre d'inscription) : celui demandé par le client est ignoré. */
+    public PageResponseDTO<ParticipantResponseDTO> getParticipants(String search, Pageable pageable) {
+        Pageable bounded = Paging.sorted(pageable, Sort.by("id"));
+        return PageResponseDTO.from(participantRepository.search(search.strip(), bounded)
+                .map(participantMapper::toResponseDTO));
+    }
+
+    /** Un accès qui n'est pas actif est un accès révoqué : il n'y a pas d'attente de validation. */
+    public ParticipantStatsResponseDTO getStats() {
+        long total = participantRepository.count();
+        long active = participantRepository.countByStatus(AccountStatusEnum.APPROVED);
+        return new ParticipantStatsResponseDTO(total, active, total - active);
     }
 
     @Transactional

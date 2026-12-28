@@ -1,5 +1,8 @@
 package com.stackminds.odc_connect.controller;
 
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.domain.Pageable;
+import com.stackminds.odc_connect.dto.PageResponseDTO;
 import com.stackminds.odc_connect.security.CurrentUser;
 import com.stackminds.odc_connect.dto.OfferModerationRequestDTO;
 import com.stackminds.odc_connect.dto.OfferRequestDTO;
@@ -9,7 +12,6 @@ import com.stackminds.odc_connect.service.FileStorageService.StoredFile;
 import com.stackminds.odc_connect.service.OfferService;
 import jakarta.validation.Valid;
 import java.io.IOException;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -42,10 +44,11 @@ public class OfferController {
     }
 
     @GetMapping
-    public ResponseEntity<List<OfferResponseDTO>> getOffers(
+    public ResponseEntity<PageResponseDTO<OfferResponseDTO>> getOffers(
             @RequestParam(name = "status", required = false) OfferStatusEnum status,
-            @RequestParam(name = "recruiterId", required = false) Long recruiterId) {
-        return ResponseEntity.ok(offerService.getOffers(status, recruiterId));
+            @RequestParam(name = "recruiterId", required = false) Long recruiterId,
+            @PageableDefault(size = 20) Pageable pageable) {
+        return ResponseEntity.ok(offerService.getOffers(status, recruiterId, pageable));
     }
 
     @GetMapping("/{id}")
@@ -65,6 +68,11 @@ public class OfferController {
             @PathVariable Long id,
             @Valid @RequestBody OfferModerationRequestDTO requestDTO) {
         return ResponseEntity.ok(offerService.moderateOffer(id, currentUser.id(), requestDTO));
+    }
+
+    @PostMapping("/{id}/unpublish")
+    public ResponseEntity<OfferResponseDTO> unpublishOffer(@PathVariable Long id) {
+        return ResponseEntity.ok(offerService.unpublishOffer(id));
     }
 
     @PutMapping("/{id}/poster")

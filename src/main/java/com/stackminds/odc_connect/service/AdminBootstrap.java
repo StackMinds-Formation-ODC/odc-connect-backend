@@ -15,7 +15,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
-/** Crée le premier administrateur au démarrage s'il n'existe pas encore (jamais modifié ensuite). */
+/**
+ * Crée le premier administrateur quand la base n'en a aucun. Il n'est jamais recréé ensuite, même si son e-mail a
+ * changé : le compte au mot de passe de départ ne doit pas réapparaître.
+ */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -30,7 +33,7 @@ public class AdminBootstrap implements ApplicationRunner {
 	@Override
 	public void run(ApplicationArguments args) {
 		if (!StringUtils.hasText(properties.email()) || !StringUtils.hasText(properties.password())
-				|| userRepository.existsByEmail(properties.email())) {
+				|| adminRepository.count() > 0 || userRepository.existsByEmail(properties.email())) {
 			return;
 		}
 		AdminModel admin = new AdminModel();

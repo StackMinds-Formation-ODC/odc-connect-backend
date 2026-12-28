@@ -1,5 +1,9 @@
 package com.stackminds.odc_connect.controller;
 
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.domain.Pageable;
+import com.stackminds.odc_connect.dto.OfferStatsResponseDTO;
+import com.stackminds.odc_connect.dto.PageResponseDTO;
 import com.stackminds.odc_connect.dto.CompanyOfferRequestDTO;
 import com.stackminds.odc_connect.dto.OfferResponseDTO;
 import com.stackminds.odc_connect.security.CurrentUser;
@@ -21,7 +25,6 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.util.List;
 
 /** Offres de l'entreprise connectée. */
 @RestController
@@ -33,8 +36,13 @@ public class CompanyOfferController {
 	private final CurrentUser currentUser;
 
 	@GetMapping
-	public List<OfferResponseDTO> list() {
-		return service.list(currentUser.id());
+	public PageResponseDTO<OfferResponseDTO> list(@PageableDefault(size = 20) Pageable pageable) {
+		return service.list(currentUser.id(), pageable);
+	}
+
+	@GetMapping("/stats")
+	public OfferStatsResponseDTO stats() {
+		return service.stats(currentUser.id());
 	}
 
 	@PostMapping

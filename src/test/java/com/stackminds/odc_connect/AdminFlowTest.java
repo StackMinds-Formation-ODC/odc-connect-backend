@@ -22,7 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Scénario métier : validation des recruteurs, connexion directe des participants, contrôle des accès. */
+/** Scénario métier : connexion directe, révocation et rétablissement d'accès, contrôle des droits. */
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -34,7 +34,7 @@ class AdminFlowTest {
 	private MockMvc mvc;
 
 	@Test
-	void shouldLetOnlyAdminDecideOnPendingAccounts() throws Exception {
+	void shouldLetOnlyAdminRevokeAccess() throws Exception {
 		int id = createdId(register());
 		login("admin@gmail.com", "faux").andExpect(status().isUnauthorized());
 		mvc.perform(get("/api/participants")).andExpect(status().isUnauthorized());
@@ -47,9 +47,10 @@ class AdminFlowTest {
 		int recruiterId = createdId(registerRecruiter(token));
 		decide(token, recruiterId, "{\"status\":\"SUSPENDED\"}").andExpect(status().isOk());
 		login("rh@example.invalid", "password123").andExpect(status().isForbidden());
-		// Un compte déjà traité ne peut plus être refusé.
+		// Il n'y a ni refus ni mise en attente.
 		decide(token, recruiterId, "{\"status\":\"REJECTED\",\"comment\":\"Dossier incomplet\"}")
 				.andExpect(status().isBadRequest());
+		decide(token, recruiterId, "{\"status\":\"PENDING\"}").andExpect(status().isBadRequest());
 		decide(token, recruiterId, "{\"status\":\"APPROVED\"}").andExpect(status().isOk());
 		login("rh@example.invalid", "password123").andExpect(status().isOk());
 
@@ -63,6 +64,9 @@ class AdminFlowTest {
 		mvc.perform(get("/api/participants/me")).andExpect(status().isUnauthorized());
 		decide(token, id, "{\"status\":\"SUSPENDED\"}").andExpect(status().isOk());
 		me(participant).andExpect(status().isForbidden());
+		login("awa@example.invalid", "motdepasse1").andExpect(status().isForbidden());
+		decide(token, id, "{\"status\":\"APPROVED\"}").andExpect(status().isOk());
+		me(participant).andExpect(status().isOk());
 	}
 
 	@Test

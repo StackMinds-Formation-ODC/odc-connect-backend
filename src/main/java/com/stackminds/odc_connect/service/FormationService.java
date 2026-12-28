@@ -1,10 +1,10 @@
 package com.stackminds.odc_connect.service;
 
+import org.springframework.data.domain.Sort;
 import com.stackminds.odc_connect.dto.FormationRequestDTO;
 import com.stackminds.odc_connect.dto.FormationResponseDTO;
 import com.stackminds.odc_connect.model.FormationModel;
 import com.stackminds.odc_connect.repository.FormationRepository;
-import java.util.Comparator;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -36,7 +36,7 @@ public class FormationService extends ProfileItemService<FormationModel, Formati
 	}
 
 	@Override
-	protected Comparator<FormationModel> order() {
-		return Comparator.comparing(FormationModel::getStart_year).reversed();
+	protected Sort order() {
+		return Sort.by(Sort.Direction.DESC, "start_year").and(Sort.by("id"));
 	}
 }

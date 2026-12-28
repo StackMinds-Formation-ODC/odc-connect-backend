@@ -8,6 +8,8 @@ public interface UserRepository extends JpaRepository<UserModel, Long> {
 
     boolean existsByEmail(String email);
 
+    boolean existsByEmailIgnoreCase(String email);
+
     boolean existsByPhone(String phone);
 
     Optional<UserModel> findByEmailIgnoreCase(String email);

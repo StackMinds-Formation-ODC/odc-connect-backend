@@ -1,5 +1,8 @@
 package com.stackminds.odc_connect.service;
 
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Pageable;
+import com.stackminds.odc_connect.dto.PageResponseDTO;
 import com.stackminds.odc_connect.dto.UserRoleRequestDTO;
 import com.stackminds.odc_connect.dto.UserRoleResponseDTO;
 import com.stackminds.odc_connect.exception.DuplicateResourceException;
@@ -13,7 +16,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 
 /**
  * Attribution et retrait des rôles des utilisateurs.
@@ -40,12 +42,10 @@ public class UserRoleService {
         return userRoleMapper.toResponseDTO(saved);
     }
 
-    public List<UserRoleResponseDTO> getRolesByUser(Long userId) {
+    public PageResponseDTO<UserRoleResponseDTO> getRolesByUser(Long userId, Pageable pageable) {
         userService.getUserEntityById(userId);
-        return userRoleRepository.findByUserId(userId)
-                .stream()
-                .map(userRoleMapper::toResponseDTO)
-                .toList();
+        return PageResponseDTO.from(userRoleRepository.findByUserId(userId, Paging.sorted(pageable, Sort.by("id")))
+                .map(userRoleMapper::toResponseDTO));
     }
 
     public UserRoleResponseDTO getUserRoleById(Long id) {

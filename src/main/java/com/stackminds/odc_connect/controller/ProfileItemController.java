@@ -1,9 +1,11 @@
 package com.stackminds.odc_connect.controller;
 
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.domain.Pageable;
+import com.stackminds.odc_connect.dto.PageResponseDTO;
 import com.stackminds.odc_connect.security.CurrentUser;
 import com.stackminds.odc_connect.service.ProfileItemService;
 import jakarta.validation.Valid;
-import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,8 +27,8 @@ public abstract class ProfileItemController<Q, R> {
 	}
 
 	@GetMapping
-	public List<R> list() {
-		return service.list(currentUser.id());
+	public PageResponseDTO<R> list(@PageableDefault(size = 20) Pageable pageable) {
+		return service.page(currentUser.id(), pageable);
 	}
 
 	@PostMapping

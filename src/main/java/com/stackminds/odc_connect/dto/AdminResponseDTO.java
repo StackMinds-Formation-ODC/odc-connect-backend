@@ -16,6 +16,8 @@ import lombok.Setter;
 public class AdminResponseDTO {
 
     private Long id;
+    private String firstName;
+    private String lastName;
     private String phone;
     private String email;
     private AccountStatusEnum status;

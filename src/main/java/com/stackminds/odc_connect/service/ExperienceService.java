@@ -1,10 +1,10 @@
 package com.stackminds.odc_connect.service;
 
+import org.springframework.data.domain.Sort;
 import com.stackminds.odc_connect.dto.ExperienceRequestDTO;
 import com.stackminds.odc_connect.dto.ExperienceResponseDTO;
 import com.stackminds.odc_connect.model.ExperienceModel;
 import com.stackminds.odc_connect.repository.ExperienceRepository;
-import java.util.Comparator;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -40,7 +40,7 @@ public class ExperienceService
 
 	/** La plus récente d'abord. */
 	@Override
-	protected Comparator<ExperienceModel> order() {
-		return Comparator.comparing(ExperienceModel::getStart_date).reversed();
+	protected Sort order() {
+		return Sort.by(Sort.Direction.DESC, "start_date").and(Sort.by("id"));
 	}
 }

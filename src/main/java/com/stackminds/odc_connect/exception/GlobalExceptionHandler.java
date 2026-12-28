@@ -203,6 +203,13 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.FORBIDDEN, ex, request);
     }
 
+    /** Candidature avec un profil rempli à moins de 50 % (403). */
+    @ExceptionHandler(ProfileIncompleteException.class)
+    public ResponseEntity<ErrorResponse> handleProfileIncomplete(
+            ProfileIncompleteException ex, HttpServletRequest request) {
+        return error(HttpStatus.FORBIDDEN, ex, request);
+    }
+
     /** Envoi de SMS impossible (503). */
     @ExceptionHandler(SmsUnavailableException.class)
     public ResponseEntity<ErrorResponse> handleSmsUnavailable(SmsUnavailableException ex, HttpServletRequest request) {

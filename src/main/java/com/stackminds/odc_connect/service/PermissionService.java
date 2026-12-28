@@ -1,5 +1,8 @@
 package com.stackminds.odc_connect.service;
 
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Pageable;
+import com.stackminds.odc_connect.dto.PageResponseDTO;
 import com.stackminds.odc_connect.dto.PermissionRequestDTO;
 import com.stackminds.odc_connect.dto.PermissionResponseDTO;
 import com.stackminds.odc_connect.exception.DuplicateResourceException;
@@ -7,7 +10,6 @@ import com.stackminds.odc_connect.exception.ResourceNotFoundException;
 import com.stackminds.odc_connect.mapper.PermissionMapper;
 import com.stackminds.odc_connect.model.PermissionModel;
 import com.stackminds.odc_connect.repository.PermissionRepository;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,8 +28,9 @@ public class PermissionService {
         return permissionMapper.toResponseDTO(permissionRepository.save(permissionMapper.toEntity(requestDTO)));
     }
 
-    public List<PermissionResponseDTO> getAllPermissions() {
-        return permissionRepository.findAll().stream().map(permissionMapper::toResponseDTO).toList();
+    public PageResponseDTO<PermissionResponseDTO> getAllPermissions(Pageable pageable) {
+        return PageResponseDTO.from(permissionRepository.findAll(Paging.sorted(pageable, Sort.by("id")))
+                .map(permissionMapper::toResponseDTO));
     }
 
     @Transactional

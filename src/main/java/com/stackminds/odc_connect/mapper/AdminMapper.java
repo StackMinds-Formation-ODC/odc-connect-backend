@@ -22,6 +22,8 @@ public class AdminMapper {
     public AdminResponseDTO toResponseDTO(AdminModel admin) {
         return AdminResponseDTO.builder()
                 .id(admin.getId())
+                .firstName(admin.getFirst_name())
+                .lastName(admin.getLast_name())
                 .phone(admin.getPhone())
                 .email(admin.getEmail())
                 .status(admin.getStatus())

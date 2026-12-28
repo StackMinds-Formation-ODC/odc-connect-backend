@@ -61,10 +61,10 @@ class CompanySpaceFlowTest {
 				.andReturn().getResponse().getContentAsString(), "$.id");
 		String own = "/api/recruiters/me/offers/" + id;
 		upload(alpha, own + "/poster").andExpect(status().isOk());
-		published(participant).andExpect(jsonPath("$[*].id", not(hasItem(id))));
+		published(participant).andExpect(jsonPath("$.content[*].id", not(hasItem(id))));
 
 		// Une autre entreprise ne voit ni ne touche l'offre ; l'entreprise ne la publie pas elle-même.
-		send(beta, HttpMethod.GET, "/api/recruiters/me/offers", null).andExpect(jsonPath("$.length()").value(0));
+		send(beta, HttpMethod.GET, "/api/recruiters/me/offers", null).andExpect(jsonPath("$.totalElements").value(0));
 		send(beta, HttpMethod.PUT, own, offer("CDI", "[\"Java\"]")).andExpect(status().isNotFound());
 		send(beta, HttpMethod.DELETE, own, null).andExpect(status().isNotFound());
 		send(beta, HttpMethod.GET, own + "/poster", null).andExpect(status().isNotFound());
@@ -73,8 +73,8 @@ class CompanySpaceFlowTest {
 
 		send(admin, HttpMethod.PATCH, "/api/offers/" + id + "/moderation",
 				"{\"status\":\"PUBLISHED\",\"comment\":\"note interne\"}").andExpect(status().isOk());
-		published(participant).andExpect(jsonPath("$[*].id", hasItem(id)))
-				.andExpect(jsonPath("$[0].moderationComment").doesNotExist());
+		published(participant).andExpect(jsonPath("$.content[*].id", hasItem(id)))
+				.andExpect(jsonPath("$.content[0].moderationComment").doesNotExist());
 		send(participant, HttpMethod.GET, "/api/offers/published/" + id + "/poster", null).andExpect(status().isOk());
 
 		// Toute modification renvoie l'offre en validation.
@@ -82,13 +82,13 @@ class CompanySpaceFlowTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.status").value("PENDING_MODERATION"))
 				.andExpect(jsonPath("$.skills", contains("Java", "SQL")));
-		published(participant).andExpect(jsonPath("$[*].id", not(hasItem(id))));
+		published(participant).andExpect(jsonPath("$.content[*].id", not(hasItem(id))));
 		send(participant, HttpMethod.GET, "/api/offers/published/" + id + "/poster", null)
 				.andExpect(status().isNotFound());
 		send(admin, HttpMethod.PATCH, "/api/offers/" + id + "/moderation",
 				"{\"status\":\"REJECTED\",\"comment\":\"Salaire manquant\"}").andExpect(status().isOk());
 		send(alpha, HttpMethod.GET, "/api/recruiters/me/offers", null)
-				.andExpect(jsonPath("$[0].moderationComment").value("Salaire manquant"));
+				.andExpect(jsonPath("$.content[0].moderationComment").value("Salaire manquant"));
 		send(alpha, HttpMethod.DELETE, own, null).andExpect(status().isNoContent());
 	}
 
@@ -97,7 +97,7 @@ class CompanySpaceFlowTest {
 		String admin = login("admin@gmail.com", "admin123");
 		String company = company(admin, "Gamma Test", "+22670000073");
 		int id = JsonPath.read(send(admin, HttpMethod.GET, "/api/participants", null)
-				.andReturn().getResponse().getContentAsString(), "$[0].id");
+				.andReturn().getResponse().getContentAsString(), "$.content[0].id");
 
 		for (String url : new String[] {"/api/participants", "/api/participants/" + id, "/api/users/" + id,
 				"/api/applications/participant/" + id, "/api/participant-skills"}) {

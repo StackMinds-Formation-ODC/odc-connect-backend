@@ -85,14 +85,14 @@ class ProfileFlowTest {
 				{"type":"JOB","title":"X","startDate":"2026-05-01","endDate":"2026-01-01"}""")
 				.andExpect(status().isBadRequest());
 
-		send(awa, get(ME + "/experiences")).andExpect(jsonPath("$[0].title").value("Conférence"))
-				.andExpect(jsonPath("$[1].title").value("Stage"));
+		send(awa, get(ME + "/experiences")).andExpect(jsonPath("$.content[0].title").value("Conférence"))
+				.andExpect(jsonPath("$.content[1].title").value("Stage"));
 		send(awa, put(ME + "/skills/" + skill), "{\"name\":\"Docker\",\"level\":2}")
 				.andExpect(jsonPath("$.level").value(2));
 
 		// Les éléments d'un autre participant sont hors d'atteinte.
 		assertCompletion(awa, 14);
-		send(issa, get(ME + "/experiences")).andExpect(jsonPath("$").isEmpty());
+		send(issa, get(ME + "/experiences")).andExpect(jsonPath("$.content").isEmpty());
 		send(issa, delete(ME + "/experiences/" + experience)).andExpect(status().isNotFound());
 		send(awa, delete(ME + "/experiences/" + experience)).andExpect(status().isNoContent());
 		// Il reste une expérience : la liste compte toujours.

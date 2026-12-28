@@ -1,10 +1,12 @@
 package com.stackminds.odc_connect.controller;
 
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.domain.Pageable;
+import com.stackminds.odc_connect.dto.PageResponseDTO;
 import com.stackminds.odc_connect.dto.PermissionRequestDTO;
 import com.stackminds.odc_connect.dto.PermissionResponseDTO;
 import com.stackminds.odc_connect.service.PermissionService;
 import jakarta.validation.Valid;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -30,8 +32,9 @@ public class PermissionController {
     }
 
     @GetMapping
-    public ResponseEntity<List<PermissionResponseDTO>> getAllPermissions() {
-        return ResponseEntity.ok(permissionService.getAllPermissions());
+    public ResponseEntity<PageResponseDTO<PermissionResponseDTO>> getAllPermissions(
+            @PageableDefault(size = 20) Pageable pageable) {
+        return ResponseEntity.ok(permissionService.getAllPermissions(pageable));
     }
 
     @GetMapping("/{id}")

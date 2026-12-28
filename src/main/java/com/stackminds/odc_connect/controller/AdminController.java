@@ -1,13 +1,16 @@
 package com.stackminds.odc_connect.controller;
 
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.domain.Pageable;
+import com.stackminds.odc_connect.dto.PageResponseDTO;
 import com.stackminds.odc_connect.security.CurrentUser;
 import com.stackminds.odc_connect.dto.AccountDecisionRequestDTO;
+import com.stackminds.odc_connect.dto.AdminAccountRequestDTO;
 import com.stackminds.odc_connect.dto.AdminRequestDTO;
 import com.stackminds.odc_connect.dto.AdminResponseDTO;
 import com.stackminds.odc_connect.dto.UserResponseDTO;
 import com.stackminds.odc_connect.service.AdminService;
 import jakarta.validation.Valid;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -35,8 +38,19 @@ public class AdminController {
     }
 
     @GetMapping
-    public ResponseEntity<List<AdminResponseDTO>> getAllAdmins() {
-        return ResponseEntity.ok(adminService.getAllAdmins());
+    public ResponseEntity<PageResponseDTO<AdminResponseDTO>> getAllAdmins(
+            @PageableDefault(size = 20) Pageable pageable) {
+        return ResponseEntity.ok(adminService.getAllAdmins(pageable));
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<AdminResponseDTO> getOwnAccount() {
+        return ResponseEntity.ok(adminService.getAdminById(currentUser.id()));
+    }
+
+    @PutMapping("/me")
+    public ResponseEntity<AdminResponseDTO> updateOwnAccount(@Valid @RequestBody AdminAccountRequestDTO requestDTO) {
+        return ResponseEntity.ok(adminService.updateOwnAccount(currentUser.id(), requestDTO));
     }
 
     @GetMapping("/{id}")

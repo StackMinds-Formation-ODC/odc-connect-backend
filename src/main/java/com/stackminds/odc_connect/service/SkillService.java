@@ -1,5 +1,8 @@
 package com.stackminds.odc_connect.service;
 
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Pageable;
+import com.stackminds.odc_connect.dto.PageResponseDTO;
 import com.stackminds.odc_connect.dto.SkillRequestDTO;
 import com.stackminds.odc_connect.dto.SkillResponseDTO;
 import com.stackminds.odc_connect.exception.DuplicateResourceException;
@@ -7,7 +10,6 @@ import com.stackminds.odc_connect.exception.ResourceNotFoundException;
 import com.stackminds.odc_connect.mapper.SkillMapper;
 import com.stackminds.odc_connect.model.SkillModel;
 import com.stackminds.odc_connect.repository.SkillRepository;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,8 +28,9 @@ public class SkillService {
         return skillMapper.toResponseDTO(skillRepository.save(skillMapper.toEntity(requestDTO)));
     }
 
-    public List<SkillResponseDTO> getAllSkills() {
-        return skillRepository.findAll().stream().map(skillMapper::toResponseDTO).toList();
+    public PageResponseDTO<SkillResponseDTO> getAllSkills(Pageable pageable) {
+        return PageResponseDTO.from(skillRepository.findAll(Paging.sorted(pageable, Sort.by("category", "name")))
+                .map(skillMapper::toResponseDTO));
     }
 
     @Transactional

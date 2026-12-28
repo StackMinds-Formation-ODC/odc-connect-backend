@@ -1,9 +1,12 @@
 package com.stackminds.odc_connect.service;
 
+import com.stackminds.odc_connect.dto.AdminApplicationDTO;
 import com.stackminds.odc_connect.dto.ApplicationRequestDTO;
 import com.stackminds.odc_connect.dto.ApplicationResponseDTO;
 import com.stackminds.odc_connect.dto.ApplicationStatusRequestDTO;
+import com.stackminds.odc_connect.dto.PageResponseDTO;
 import com.stackminds.odc_connect.exception.DuplicateResourceException;
+import com.stackminds.odc_connect.exception.ProfileIncompleteException;
 import com.stackminds.odc_connect.exception.ResourceNotFoundException;
 import com.stackminds.odc_connect.mapper.ApplicationMapper;
 import com.stackminds.odc_connect.model.AccountStatusEnum;
@@ -13,8 +16,10 @@ import com.stackminds.odc_connect.model.OfferModel;
 import com.stackminds.odc_connect.model.OfferStatusEnum;
 import com.stackminds.odc_connect.model.ParticipantModel;
 import com.stackminds.odc_connect.repository.ApplicationRepository;
-import java.util.List;
+import java.util.EnumSet;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +27,9 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class ApplicationService {
+
+    /** Score de complétion du profil en dessous duquel on ne peut pas postuler. */
+    static final int MIN_COMPLETION = 50;
 
     private final ApplicationRepository applicationRepository;
     private final ApplicationMapper applicationMapper;
@@ -35,8 +43,13 @@ public class ApplicationService {
         if (participant.getStatus() != AccountStatusEnum.APPROVED) {
             throw new IllegalArgumentException("Le compte participant n'est pas validé");
         }
-        if (offer.getStatus() != OfferStatusEnum.PUBLISHED || offer.isExpired()) {
+        if (offer.getStatus() != OfferStatusEnum.PUBLISHED || offer.isExpired()
+                || offer.getRecruiter().getStatus() != AccountStatusEnum.APPROVED) {
             throw new IllegalArgumentException("Cette offre n'est pas ouverte aux candidatures");
+        }
+        if (participant.getCompletion_score() < MIN_COMPLETION) {
+            throw new ProfileIncompleteException("Complétez votre profil à " + MIN_COMPLETION
+                    + " % minimum pour postuler (il est à " + participant.getCompletion_score() + " %).");
         }
         if (applicationRepository.existsByParticipantIdAndOfferId(participant.getId(), offer.getId())) {
             throw new DuplicateResourceException("Vous avez déjà postulé à cette offre");
@@ -46,15 +59,25 @@ public class ApplicationService {
         return applicationMapper.toResponseDTO(saved);
     }
 
-    public List<ApplicationResponseDTO> getByParticipant(Long participantId) {
-        participantService.getParticipantEntityById(participantId);
-        return applicationRepository.findByParticipantId(participantId).stream()
-                .map(applicationMapper::toResponseDTO).toList();
+    /** Toutes les candidatures, les plus récentes d'abord ; {@code status} absent : tous les statuts. */
+    public PageResponseDTO<AdminApplicationDTO> search(String search, ApplicationStatusEnum status,
+            Pageable pageable) {
+        Pageable bounded = Paging.sorted(pageable, Sort.by(Sort.Direction.DESC, "id"));
+        var statuses = status == null ? EnumSet.allOf(ApplicationStatusEnum.class) : EnumSet.of(status);
+        return PageResponseDTO.from(applicationRepository.search(search.strip(), statuses, bounded)
+                .map(applicationMapper::toAdminDTO));
     }
 
-    public List<ApplicationResponseDTO> getByOffer(Long offerId) {
+    public PageResponseDTO<ApplicationResponseDTO> getByParticipant(Long participantId, Pageable pageable) {
+        participantService.getParticipantEntityById(participantId);
+        return PageResponseDTO.from(applicationRepository.findByParticipantId(participantId, Paging.sorted(pageable, Sort.by(Sort.Direction.DESC, "id")))
+                .map(applicationMapper::toResponseDTO));
+    }
+
+    public PageResponseDTO<ApplicationResponseDTO> getByOffer(Long offerId, Pageable pageable) {
         offerService.getOfferEntityById(offerId);
-        return applicationRepository.findByOfferId(offerId).stream().map(applicationMapper::toResponseDTO).toList();
+        return PageResponseDTO.from(applicationRepository.findByOfferId(offerId, Paging.sorted(pageable, Sort.by(Sort.Direction.DESC, "id")))
+                .map(applicationMapper::toResponseDTO));
     }
 
     /** Envoyée -> vue -> décision ; une décision peut être corrigée. */

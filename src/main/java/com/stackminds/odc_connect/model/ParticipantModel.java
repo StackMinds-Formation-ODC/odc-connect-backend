@@ -68,7 +68,7 @@ public class ParticipantModel extends UserModel {
     @OneToMany(mappedBy = "participant", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ParticipantSkillModel> participant_skills = new ArrayList<>();
 
-    @OneToMany(mappedBy = "participant")
+    @OneToMany(mappedBy = "participant", cascade = CascadeType.REMOVE)
     private List<ApplicationModel> applications = new ArrayList<>();
 
     /**

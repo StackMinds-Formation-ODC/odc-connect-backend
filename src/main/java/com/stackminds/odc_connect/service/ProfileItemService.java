@@ -1,10 +1,12 @@
 package com.stackminds.odc_connect.service;
 
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Pageable;
+import com.stackminds.odc_connect.dto.PageResponseDTO;
 import com.stackminds.odc_connect.exception.ResourceNotFoundException;
 import com.stackminds.odc_connect.model.ParticipantModel;
 import com.stackminds.odc_connect.model.ProfileItem;
 import com.stackminds.odc_connect.repository.ProfileItemRepository;
-import java.util.Comparator;
 import java.util.List;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,9 +29,16 @@ public abstract class ProfileItemService<E extends ProfileItem, Q, R> {
 		this.completion = completion;
 	}
 
+	public PageResponseDTO<R> page(Long participantId, Pageable pageable) {
+		participantService.getActiveParticipant(participantId);
+		return PageResponseDTO.from(repository.findPageByParticipantId(participantId, Paging.sorted(pageable, order()))
+				.map(this::toResponse));
+	}
+
+	/** Liste entière, pour la fiche que consulte l'entreprise. */
 	public List<R> list(Long participantId) {
 		participantService.getActiveParticipant(participantId);
-		return repository.findByParticipantId(participantId).stream().sorted(order()).map(this::toResponse).toList();
+		return repository.findPageByParticipantId(participantId, Pageable.unpaged(order())).map(this::toResponse).getContent();
 	}
 
 	@Transactional
@@ -72,8 +81,8 @@ public abstract class ProfileItemService<E extends ProfileItem, Q, R> {
 	protected abstract R toResponse(E item);
 
 	/** Ordre d'affichage : celui de la saisie par défaut. */
-	protected Comparator<E> order() {
-		return Comparator.comparing(ProfileItem::getId);
+	protected Sort order() {
+		return Sort.by("id");
 	}
 
 	protected void afterCreate(E item) {

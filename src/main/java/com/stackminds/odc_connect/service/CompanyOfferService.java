@@ -1,5 +1,11 @@
 package com.stackminds.odc_connect.service;
 
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Pageable;
+import java.time.LocalDate;
+import com.stackminds.odc_connect.model.OfferStatusEnum;
+import com.stackminds.odc_connect.dto.OfferStatsResponseDTO;
+import com.stackminds.odc_connect.dto.PageResponseDTO;
 import com.stackminds.odc_connect.dto.CompanyOfferRequestDTO;
 import com.stackminds.odc_connect.dto.OfferResponseDTO;
 import com.stackminds.odc_connect.exception.ResourceNotFoundException;
@@ -14,7 +20,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,12 +37,22 @@ public class CompanyOfferService {
 	private final SkillRepository skillRepository;
 
 	@Transactional(readOnly = true)
-	public List<OfferResponseDTO> list(Long recruiterId) {
+	public PageResponseDTO<OfferResponseDTO> list(Long recruiterId, Pageable pageable) {
 		recruiterService.getActiveRecruiter(recruiterId);
-		return offerRepository.findByRecruiterId(recruiterId).stream()
-				.sorted(Comparator.comparing(OfferModel::getId).reversed())
-				.map(offerMapper::toResponseDTO)
-				.toList();
+		return PageResponseDTO.from(offerRepository
+				.findByRecruiterId(recruiterId, Paging.sorted(pageable, Sort.by(Sort.Direction.DESC, "id")))
+				.map(offerMapper::toResponseDTO));
+	}
+
+	@Transactional(readOnly = true)
+	public OfferStatsResponseDTO stats(Long recruiterId) {
+		recruiterService.getActiveRecruiter(recruiterId);
+		return new OfferStatsResponseDTO(
+				offerRepository.countByRecruiterId(recruiterId),
+				offerRepository.countByRecruiterIdAndStatusAndDeadlineGreaterThanEqual(
+						recruiterId, OfferStatusEnum.PUBLISHED, LocalDate.now()),
+				offerRepository.countByRecruiterIdAndStatus(recruiterId, OfferStatusEnum.PENDING_MODERATION),
+				offerRepository.countByRecruiterIdAndStatus(recruiterId, OfferStatusEnum.REJECTED));
 	}
 
 	public OfferResponseDTO create(Long recruiterId, CompanyOfferRequestDTO request) {

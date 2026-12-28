@@ -1,5 +1,8 @@
 package com.stackminds.odc_connect.service;
 
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Pageable;
+import com.stackminds.odc_connect.dto.PageResponseDTO;
 import com.stackminds.odc_connect.dto.ParticipantSkillRequestDTO;
 import com.stackminds.odc_connect.dto.ParticipantSkillResponseDTO;
 import com.stackminds.odc_connect.exception.DuplicateResourceException;
@@ -9,7 +12,6 @@ import com.stackminds.odc_connect.model.ParticipantModel;
 import com.stackminds.odc_connect.model.ParticipantSkillModel;
 import com.stackminds.odc_connect.model.SkillModel;
 import com.stackminds.odc_connect.repository.ParticipantSkillRepository;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -44,10 +46,10 @@ public class ParticipantSkillService {
         return participantSkillMapper.toResponseDTO(saved);
     }
 
-    public List<ParticipantSkillResponseDTO> getSkillsByParticipant(Long participantId) {
+    public PageResponseDTO<ParticipantSkillResponseDTO> getSkillsByParticipant(Long participantId, Pageable pageable) {
         participantService.getParticipantEntityById(participantId);
-        return participantSkillRepository.findByParticipantId(participantId).stream()
-                .map(participantSkillMapper::toResponseDTO).toList();
+        return PageResponseDTO.from(participantSkillRepository.findPageByParticipantId(participantId, Paging.sorted(pageable, Sort.by("id")))
+                .map(participantSkillMapper::toResponseDTO));
     }
 
     /** Le participant et la compétence du corps de requête sont ignorés : on ne change que niveau et expérience. */

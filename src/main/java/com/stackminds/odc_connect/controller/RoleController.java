@@ -1,10 +1,12 @@
 package com.stackminds.odc_connect.controller;
 
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.domain.Pageable;
+import com.stackminds.odc_connect.dto.PageResponseDTO;
 import com.stackminds.odc_connect.dto.RoleRequestDTO;
 import com.stackminds.odc_connect.dto.RoleResponseDTO;
 import com.stackminds.odc_connect.service.RoleService;
 import jakarta.validation.Valid;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -30,8 +32,9 @@ public class RoleController {
     }
 
     @GetMapping
-    public ResponseEntity<List<RoleResponseDTO>> getAllRoles() {
-        return ResponseEntity.ok(roleService.getAllRoles());
+    public ResponseEntity<PageResponseDTO<RoleResponseDTO>> getAllRoles(
+            @PageableDefault(size = 20) Pageable pageable) {
+        return ResponseEntity.ok(roleService.getAllRoles(pageable));
     }
 
     @GetMapping("/{id}")
