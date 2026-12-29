@@ -157,7 +157,7 @@ inscriptions, des offres, des candidatures et des compétences (`StatisticsServi
 sans bibliothèque. Le bilan s'exporte en CSV (`utils/statistics-report.ts`) ou en PDF par l'impression du navigateur.
 
 **Version** (2026-12-28, décision 0015) : `GET /api/version` (administrateur) renvoie la version du `pom.xml` ; la page
-« À propos » l'affiche avec celle du `package.json` du front. Version courante : 3.1.2.
+« À propos » l'affiche avec celle du `package.json` du front. Version courante : 3.2.0.
 
 **Vivier sur le tableau de bord** (2026-12-28) : carte « Numéros du vivier » (inscrits, pas encore), lue dans
 `GET /api/statistics`.
@@ -177,3 +177,6 @@ mention de confidentialité devient une case obligatoire, limitée à la créati
 sections restent sur la page.
 
 **Version 3.1.2** (2026-12-29) : photo retirée de l'en-tête de l'espace participant ; elle reste dans le menu latéral.
+
+**Version 3.2.0** (2026-12-29) : le code OTP d'inscription est valable 5 min au lieu de 10 (RG01 du cahier des
+charges). Pas encore déployé en production.

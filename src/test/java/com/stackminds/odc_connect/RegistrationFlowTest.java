@@ -54,7 +54,7 @@ class RegistrationFlowTest {
 
 		requestCode("+226" + PHONE).andExpect(status().isOk())
 				.andExpect(jsonPath("$.phone").value(PHONE))
-				.andExpect(jsonPath("$.expiresInSeconds").value(600));
+				.andExpect(jsonPath("$.expiresInSeconds").value(300));
 		String code = sentCode(PHONE);
 		requestCode(PHONE).andExpect(status().isTooManyRequests());
 
