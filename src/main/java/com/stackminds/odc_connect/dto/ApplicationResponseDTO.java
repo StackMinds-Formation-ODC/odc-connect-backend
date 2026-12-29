@@ -27,4 +27,6 @@ public class ApplicationResponseDTO {
     private String coverLetter;
     /** Absent tant que le candidat n'est pas convoqué. */
     private InterviewDTO interview;
+    /** Le participant peut encore annuler sa candidature. */
+    private boolean cancellable;
 }

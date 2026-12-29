@@ -55,9 +55,9 @@ class VivierFlowTest {
 						.content("{\"identifier\":\"aiobi@gmail.com\",\"password\":\"password123\"}"))
 				.andExpect(status().isOk());
 
-		register("participants", "+22665072479", "linked@vivier.invalid", "VIV-1").andExpect(status().isCreated());
-		register("participants", "65072479", "bis@vivier.invalid", "VIV-2").andExpect(status().isConflict());
-		register("participants", "+22600000001", "unknown@vivier.invalid", "VIV-4")
+		register("participants", "+22665072479", "linked@vivier.invalid").andExpect(status().isCreated());
+		register("participants", "65072479", "bis@vivier.invalid").andExpect(status().isConflict());
+		register("participants", "+22600000001", "unknown@vivier.invalid")
 				.andExpect(status().isUnprocessableContent());
 		assertThat(count("select count(*) from users where email like '%@vivier.invalid'")).isEqualTo(1);
 
@@ -75,13 +75,13 @@ class VivierFlowTest {
 		assertThat(count(PARTNERS)).isEqualTo(12);
 	}
 
-	private ResultActions register(String resource, String phone, String email, String number) throws Exception {
+	private ResultActions register(String resource, String phone, String email) throws Exception {
 		return mvc.perform(post("/api/" + resource)
 				.with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
 				.contentType(MediaType.APPLICATION_JSON).content("""
 				{"phone":"%s","email":"%s","password":"motdepasse1",
-				 "odcRegistrationNumber":"%s","firstName":"Awa","lastName":"Sana","companyName":"Demo"}"""
-				.formatted(phone, email, number)));
+				 "firstName":"Awa","lastName":"Sana","companyName":"Demo"}"""
+				.formatted(phone, email)));
 	}
 
 	private int count(String sql) {

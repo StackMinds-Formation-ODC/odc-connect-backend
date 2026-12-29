@@ -50,6 +50,13 @@ class ApplicationFlowTest {
 				.andExpect(status().isCreated())
 				.andExpect(jsonPath("$.status").value("SENT"))
 				.andExpect(jsonPath("$.companyName").value("Delta Test"));
+		// Annulation avant la date limite : la candidature disparaît et l'offre reste ouverte au participant.
+		int cancelled = JsonPath.read(body(send(participant, HttpMethod.GET, MINE, null)
+				.andExpect(jsonPath("$.content[0].cancellable").value(true))), "$.content[0].id");
+		send(alpha, HttpMethod.DELETE, MINE + "/" + cancelled, null).andExpect(status().isForbidden());
+		send(participant, HttpMethod.DELETE, MINE + "/" + cancelled, null).andExpect(status().isNoContent());
+		send(participant, HttpMethod.GET, MINE, null).andExpect(jsonPath("$.totalElements").value(0));
+		send(participant, HttpMethod.POST, MINE, application).andExpect(status().isCreated());
 		send(participant, HttpMethod.POST, MINE, application).andExpect(status().isConflict());
 		send(participant, HttpMethod.GET, MINE, null).andExpect(jsonPath("$.totalElements").value(1));
 		send(participant, HttpMethod.GET, MINE + "/stats", null)
@@ -117,6 +124,7 @@ class ApplicationFlowTest {
 		send(alpha, HttpMethod.PATCH, received + "/status", "{\"status\":\"REJECTED\"}")
 				.andExpect(jsonPath("$.interview").isEmpty());
 		send(alpha, HttpMethod.PUT, received + "/interview", soon).andExpect(status().isBadRequest());
+		send(participant, HttpMethod.DELETE, detail, null).andExpect(status().isBadRequest());
 
 		send(alpha, HttpMethod.PATCH, received + "/status", "{\"status\":\"APPROVED\"}").andExpect(status().isOk());
 		send(participant, HttpMethod.GET, MINE, null).andExpect(jsonPath("$.content[0].status").value("APPROVED"));

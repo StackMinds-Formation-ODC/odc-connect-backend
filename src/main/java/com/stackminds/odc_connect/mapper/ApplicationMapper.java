@@ -41,6 +41,7 @@ public class ApplicationMapper {
                 .status(c.getStatus())
                 .coverLetter(c.getCover_letter())
                 .interview(toInterview(c))
+                .cancellable(c.isCancellable())
                 .build();
     }
 

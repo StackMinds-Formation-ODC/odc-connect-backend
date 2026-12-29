@@ -19,7 +19,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
@@ -84,12 +83,10 @@ class RegistrationFlowTest {
 		register(PHONE, token, "bis@inscription.invalid").andExpect(status().isForbidden());
 		requestCode(PHONE).andExpect(status().isConflict());
 
-		// Personne ne saisit de matricule : un second compte sans matricule doit passer.
 		requestCode(OTHER_PHONE).andExpect(status().isOk());
 		String otherToken = JsonPath.read(verifyCode(OTHER_PHONE, sentCode(OTHER_PHONE))
 				.andReturn().getResponse().getContentAsString(), "$.verificationToken");
-		register(OTHER_PHONE, otherToken, "autre@inscription.invalid").andExpect(status().isCreated())
-				.andExpect(jsonPath("$.odcRegistrationNumber").value(nullValue()));
+		register(OTHER_PHONE, otherToken, "autre@inscription.invalid").andExpect(status().isCreated());
 	}
 
 	@Test

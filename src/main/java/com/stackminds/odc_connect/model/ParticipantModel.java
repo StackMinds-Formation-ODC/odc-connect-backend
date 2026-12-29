@@ -20,9 +20,6 @@ import java.util.List;
 @NoArgsConstructor
 public class ParticipantModel extends UserModel {
 
-    @Column(unique = true, length = 50)
-    private String odc_registration_number;
-
     /** Entrée du vivier portant le même numéro (null si le numéro n'y figure pas). */
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "vivier_id", unique = true)
