@@ -56,6 +56,11 @@ public class ApplicationModel {
     @Column(name = "interview_message", length = 2000)
     private String interview_message;
 
+    /** Annulable jusqu'à la date limite de l'offre comprise ; un refus est définitif. */
+    public boolean isCancellable() {
+        return status != ApplicationStatusEnum.REJECTED && !offer.isExpired();
+    }
+
     /** Un refus annule l'entretien prévu. */
     public void changeStatus(ApplicationStatusEnum newStatus) {
         this.status = newStatus;

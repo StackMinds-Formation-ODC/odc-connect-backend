@@ -18,7 +18,6 @@ public class ParticipantMapper {
     public void updateEntity(ParticipantRequestDTO dto, ParticipantModel participant) {
         participant.setPhone(dto.getPhone());
         participant.setEmail(dto.getEmail());
-        participant.setOdc_registration_number(dto.getOdcRegistrationNumber());
         participant.setFirst_name(dto.getFirstName());
         participant.setLast_name(dto.getLastName());
         participant.setBio(dto.getBio());
@@ -32,7 +31,6 @@ public class ParticipantMapper {
                 .email(p.getEmail())
                 .status(p.getStatus())
                 .createdAt(p.getCreated_at())
-                .odcRegistrationNumber(p.getOdc_registration_number())
                 .firstName(p.getFirst_name())
                 .lastName(p.getLast_name())
                 .bio(p.getBio())

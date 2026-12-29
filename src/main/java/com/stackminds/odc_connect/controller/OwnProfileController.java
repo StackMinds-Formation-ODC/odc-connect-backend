@@ -1,5 +1,10 @@
 package com.stackminds.odc_connect.controller;
 
+import com.stackminds.odc_connect.dto.AccountClosureRequestDTO;
+import com.stackminds.odc_connect.service.AuthService;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import com.stackminds.odc_connect.dto.OwnProfileRequestDTO;
 import com.stackminds.odc_connect.dto.ParticipantResponseDTO;
 import com.stackminds.odc_connect.security.CurrentUser;
@@ -30,6 +35,7 @@ public class OwnProfileController {
 
 	private final OwnProfileService service;
 	private final CurrentUser currentUser;
+	private final AuthService authService;
 
 	@PutMapping
 	public ParticipantResponseDTO update(@Valid @RequestBody OwnProfileRequestDTO request) {
@@ -74,5 +80,11 @@ public class OwnProfileController {
 				.contentType(MediaType.parseMediaType(file.contentType()))
 				.header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString())
 				.body(file.content());
+	}
+
+	@PostMapping("/closure")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void closeAccount(@Valid @RequestBody AccountClosureRequestDTO request) {
+		authService.closeAccount(currentUser.id(), request);
 	}
 }

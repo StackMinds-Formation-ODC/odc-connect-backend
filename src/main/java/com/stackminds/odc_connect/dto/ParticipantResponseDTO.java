@@ -22,7 +22,6 @@ public class ParticipantResponseDTO {
     private String email;
     private AccountStatusEnum status;
     private LocalDateTime createdAt;
-    private String odcRegistrationNumber;
     private String firstName;
     private String lastName;
     private String bio;

@@ -27,10 +27,10 @@ public abstract class UserModel {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "phone", nullable = false, unique = true, length = 20)
+    @Column(name = "phone", nullable = false, length = 20)
     private String phone;
 
-    @Column(name = "email", nullable = false, unique = true, length = 254)
+    @Column(name = "email", nullable = false, length = 254)
     private String email;
 
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
@@ -55,6 +55,10 @@ public abstract class UserModel {
 
     @Column(name = "validation_comment", length = 500)
     private String validation_comment;
+
+    /** Résiliation par le titulaire : le numéro et l'e-mail redeviennent disponibles (null sinon). */
+    @Column(name = "closed_at")
+    private LocalDateTime closedAt;
 
     /** Administrateur ayant validé le compte. */
     @ManyToOne(fetch = FetchType.LAZY)

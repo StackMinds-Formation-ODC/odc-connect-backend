@@ -1,5 +1,10 @@
 package com.stackminds.odc_connect.controller;
 
+import com.stackminds.odc_connect.dto.AccountClosureRequestDTO;
+import com.stackminds.odc_connect.service.AuthService;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import com.stackminds.odc_connect.dto.CompanyProfileRequestDTO;
 import com.stackminds.odc_connect.dto.RecruiterResponseDTO;
 import com.stackminds.odc_connect.security.CurrentUser;
@@ -26,6 +31,7 @@ public class CompanyProfileController {
 
 	private final CompanyProfileService service;
 	private final CurrentUser currentUser;
+	private final AuthService authService;
 
 	@PutMapping
 	public RecruiterResponseDTO update(@Valid @RequestBody CompanyProfileRequestDTO request) {
@@ -45,5 +51,11 @@ public class CompanyProfileController {
 	@DeleteMapping("/logo")
 	public RecruiterResponseDTO removeLogo() {
 		return service.removeLogo(currentUser.id());
+	}
+
+	@PostMapping("/closure")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void closeAccount(@Valid @RequestBody AccountClosureRequestDTO request) {
+		authService.closeAccount(currentUser.id(), request);
 	}
 }

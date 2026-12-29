@@ -64,6 +64,18 @@ public class OwnApplicationService {
 		return offerService.readPoster(offer.getId());
 	}
 
+	/** Retire la candidature : l'entreprise ne la voit plus et le participant peut postuler de nouveau. */
+	@Transactional
+	public void cancel(Long participantId, Long applicationId) {
+		ApplicationModel application = own(participantId, applicationId);
+		if (!application.isCancellable()) {
+			throw new IllegalArgumentException(application.getStatus() == ApplicationStatusEnum.REJECTED
+					? "Une candidature refusée ne peut pas être annulée"
+					: "La date limite de l'offre est passée : la candidature ne peut plus être annulée");
+		}
+		repository.delete(application);
+	}
+
 	private ApplicationModel own(Long participantId, Long applicationId) {
 		participantService.getActiveParticipant(participantId);
 		return repository.findByIdAndParticipantId(applicationId, participantId)

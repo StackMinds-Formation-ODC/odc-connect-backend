@@ -91,7 +91,7 @@ class AdminFlowTest {
 				.with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
 				.contentType(MediaType.APPLICATION_JSON).content("""
 				{"phone":"+22677125360","email":"awa@example.invalid","password":"motdepasse1",
-				 "odcRegistrationNumber":"ODC-1","firstName":"Awa","lastName":"Sana"}"""));
+				 "firstName":"Awa","lastName":"Sana"}"""));
 	}
 
 	private ResultActions registerRecruiter(String adminToken) throws Exception {
