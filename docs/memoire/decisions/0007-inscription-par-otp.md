@@ -8,7 +8,7 @@ Date : 2026-12-27 · Statut : **adoptée**
    `/inscription/profil`.
 2. API : `POST /api/registrations/otp`, `…/otp/verification`, puis `POST /api/registrations` avec la preuve de
    vérification. `POST /api/participants` est désormais réservé à l'administrateur.
-3. Code à 6 chiffres valable 10 min ; 3 essais puis blocage 15 min ; renvoi après 60 s ; preuve valable 30 min, à usage
+3. Code à 6 chiffres valable 5 min (RG01 du cahier des charges) ; 3 essais puis blocage 15 min ; renvoi après 60 s ; preuve valable 30 min, à usage
    unique. Seuls des hachés sont stockés (table `codes_otp`, migration `V4`).
 4. Envoi derrière l'interface `SmsSender`. `LocalSmsSender` journalise en dev ; `odc.otp.expose-code` renvoie aussi le
    code à l'écran (dev seulement).

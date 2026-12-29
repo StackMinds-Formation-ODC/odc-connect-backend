@@ -23,7 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class OtpService {
 
-	static final Duration CODE_TTL = Duration.ofMinutes(10);
+	static final Duration CODE_TTL = Duration.ofMinutes(5);
 	static final Duration TOKEN_TTL = Duration.ofMinutes(30);
 	static final Duration RESEND_DELAY = Duration.ofSeconds(60);
 	static final Duration LOCK_DURATION = Duration.ofMinutes(15);
