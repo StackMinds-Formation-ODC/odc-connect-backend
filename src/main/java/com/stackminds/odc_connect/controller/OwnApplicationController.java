@@ -13,6 +13,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -54,5 +55,11 @@ public class OwnApplicationController {
 	@ResponseStatus(HttpStatus.CREATED)
 	public ApplicationResponseDTO apply(@Valid @RequestBody OwnApplicationRequestDTO request) {
 		return service.apply(currentUser.id(), request);
+	}
+
+	@DeleteMapping("/{id}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void cancel(@PathVariable Long id) {
+		service.cancel(currentUser.id(), id);
 	}
 }

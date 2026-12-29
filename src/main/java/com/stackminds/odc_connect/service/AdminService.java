@@ -14,9 +14,11 @@ import com.stackminds.odc_connect.mapper.AdminMapper;
 import com.stackminds.odc_connect.mapper.UserMapper;
 import com.stackminds.odc_connect.model.AccountStatusEnum;
 import com.stackminds.odc_connect.model.AdminModel;
+import com.stackminds.odc_connect.model.ParticipantModel;
 import com.stackminds.odc_connect.model.RecruiterModel;
 import com.stackminds.odc_connect.model.UserModel;
 import com.stackminds.odc_connect.repository.AdminRepository;
+import com.stackminds.odc_connect.repository.RecruiterRepository;
 import com.stackminds.odc_connect.repository.UserRepository;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
@@ -36,6 +38,8 @@ public class AdminService {
     private final UserMapper userMapper;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final RecruiterRepository recruiterRepository;
+    private final VivierService vivierService;
 
     @Transactional
     public AdminResponseDTO createAdmin(AdminRequestDTO requestDTO) {
@@ -76,7 +80,7 @@ public class AdminService {
         AdminModel admin = getAdminEntityById(id);
         // Sans tenir compte de la casse : la connexion par e-mail ne la distingue pas.
         if (!admin.getEmail().equalsIgnoreCase(request.email())
-                && userRepository.existsByEmailIgnoreCase(request.email())) {
+                && userRepository.existsByEmailIgnoreCaseAndClosedAtIsNull(request.email())) {
             throw new DuplicateResourceException("Un utilisateur avec cet email existe déjà : " + request.email());
         }
         if (!admin.getPhone().equals(request.phone())) {
@@ -102,6 +106,9 @@ public class AdminService {
         if (user.getId().equals(admin.getId())) {
             throw new IllegalArgumentException("Vous ne pouvez pas changer le statut de votre propre compte");
         }
+        if (requestDTO.getStatus() == AccountStatusEnum.APPROVED && user.getClosedAt() != null) {
+            reopen(user);
+        }
         user.setStatus(requestDTO.getStatus());
         user.setValidated_by(admin);
         user.setValidated_at(LocalDateTime.now());
@@ -110,6 +117,24 @@ public class AdminService {
             recruiter.setIs_approved(requestDTO.getStatus() == AccountStatusEnum.APPROVED);
         }
         return userMapper.toResponseDTO(user);
+    }
+
+    /** Rétablit un compte résilié, sauf si un autre compte a repris son numéro, son e-mail ou son nom. */
+    private void reopen(UserModel user) {
+        userService.checkPhoneAvailable(user.getPhone());
+        userService.checkEmailAvailable(user.getEmail());
+        Object account = Hibernate.unproxy(user);
+        if (account instanceof RecruiterModel recruiter) {
+            if (recruiterRepository.findByCompanyName(recruiter.getCompany_name()).isPresent()) {
+                throw new DuplicateResourceException("Une entreprise porte déjà ce nom : " + recruiter.getCompany_name());
+            }
+            recruiter.setIs_closed(false);
+        }
+        user.setClosedAt(null);
+        // Un nouveau compte, lui aussi résilié depuis, peut encore tenir son entrée du vivier.
+        if (account instanceof ParticipantModel participant && participant.getVivier() == null) {
+            vivierService.relink(participant);
+        }
     }
 
     public AdminResponseDTO getAdminById(Long id) {

@@ -25,6 +25,8 @@ management:
         enabled: true
 
 odc:
+  # Remplacé par la version du pom.xml à la construction
+  version: "@project.version@"
   files:
     # Photos, CV et affiches d'offre (volume Docker « uploads »)
     directory: ${ODC_FILES_DIRECTORY:uploads}

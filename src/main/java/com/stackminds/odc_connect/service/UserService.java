@@ -69,13 +69,13 @@ public class UserService {
     }
 
     public void checkEmailAvailable(String email) {
-        if (userRepository.existsByEmail(email)) {
+        if (userRepository.existsByEmailAndClosedAtIsNull(email)) {
             throw new DuplicateResourceException("Un utilisateur avec cet email existe déjà : " + email);
         }
     }
 
     public void checkPhoneAvailable(String phone) {
-        if (userRepository.existsByPhone(phone)) {
+        if (userRepository.existsByPhoneAndClosedAtIsNull(phone)) {
             throw new DuplicateResourceException("Un utilisateur avec ce téléphone existe déjà : " + phone);
         }
     }

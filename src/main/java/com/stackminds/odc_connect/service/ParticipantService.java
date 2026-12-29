@@ -5,12 +5,10 @@ import com.stackminds.odc_connect.dto.PageResponseDTO;
 import com.stackminds.odc_connect.dto.ParticipantRequestDTO;
 import com.stackminds.odc_connect.dto.ParticipantResponseDTO;
 import com.stackminds.odc_connect.dto.ParticipantStatsResponseDTO;
-import com.stackminds.odc_connect.exception.DuplicateResourceException;
 import com.stackminds.odc_connect.exception.ResourceNotFoundException;
 import com.stackminds.odc_connect.mapper.ParticipantMapper;
 import com.stackminds.odc_connect.model.ParticipantModel;
 import com.stackminds.odc_connect.repository.ParticipantRepository;
-import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -36,9 +34,6 @@ public class ParticipantService {
     public ParticipantResponseDTO createParticipant(ParticipantRequestDTO requestDTO) {
         userService.checkEmailAvailable(requestDTO.getEmail());
         userService.checkPhoneAvailable(requestDTO.getPhone());
-        if (participantRepository.odcRegistrationNumberExists(requestDTO.getOdcRegistrationNumber())) {
-            throw new DuplicateResourceException("Ce matricule ODC existe déjà : " + requestDTO.getOdcRegistrationNumber());
-        }
         ParticipantModel participant = participantMapper.toEntity(requestDTO);
         participant.setPassword_hash(passwordEncoder.encode(requestDTO.getPassword()));
         vivierService.link(participant);
@@ -80,10 +75,6 @@ public class ParticipantService {
         boolean phoneChanged = !participant.getPhone().equals(requestDTO.getPhone());
         if (phoneChanged) {
             userService.checkPhoneAvailable(requestDTO.getPhone());
-        }
-        if (!Objects.equals(participant.getOdc_registration_number(), requestDTO.getOdcRegistrationNumber())
-                && participantRepository.odcRegistrationNumberExists(requestDTO.getOdcRegistrationNumber())) {
-            throw new DuplicateResourceException("Ce matricule ODC existe déjà : " + requestDTO.getOdcRegistrationNumber());
         }
         participantMapper.updateEntity(requestDTO, participant);
         if (phoneChanged) {

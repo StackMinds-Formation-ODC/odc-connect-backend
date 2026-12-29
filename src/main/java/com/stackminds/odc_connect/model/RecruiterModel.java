@@ -37,6 +37,10 @@ public class RecruiterModel extends UserModel {
     @Column(name = "is_approved", nullable = false)
     private Boolean is_approved = false;
 
+    /** Recopie de la résiliation, pour que la base libère le nom de l'entreprise. */
+    @Column(name = "is_closed", nullable = false)
+    private Boolean is_closed = false;
+
     @OneToMany(mappedBy = "recruiter")
     private List<OfferModel> offers = new ArrayList<>();
 

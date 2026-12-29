@@ -150,3 +150,30 @@ administrateur que si la base n'en a aucun, pour ne pas recréer le compte de d�
 **Envoi des SMS** (2026-12-28, décision 0014) : `IkoddiSmsSender`, actif avec `odc.sms.provider=ikoddi`, une clé
 d'API et l'identifiant d'organisation. Sans cela, rien ne change. Testé contre un serveur simulé seulement : aucun SMS
 réel n'a été envoyé par l'application.
+
+**Statistiques et À propos** (2026-12-28) : `GET /api/statistics` (administrateur) renvoie les comptages du vivier, des
+inscriptions, des offres, des candidatures et des compétences (`StatisticsService`). Pages `/admin/statistiques` et
+`/admin/a-propos` ; les graphiques sont des composants maison (`pie-chart`, `line-chart`, `radar-chart`, `bar-list`),
+sans bibliothèque. Le bilan s'exporte en CSV (`utils/statistics-report.ts`) ou en PDF par l'impression du navigateur.
+
+**Version** (2026-12-28, décision 0015) : `GET /api/version` (administrateur) renvoie la version du `pom.xml` ; la page
+« À propos » l'affiche avec celle du `package.json` du front. Version courante : 3.1.2.
+
+**Vivier sur le tableau de bord** (2026-12-28) : carte « Numéros du vivier » (inscrits, pas encore), lue dans
+`GET /api/statistics`.
+
+**Matricule ODC retiré** (2026-12-28, décision 0016, `V17`).
+
+**Version 2.0.0** (2026-12-29) : mention de confidentialité sous les formulaires du participant et de l'entreprise,
+pages `/participant/contact` et `/entreprise/contact`, résiliation de compte et annulation de candidature
+(décision 0017).
+
+**Import du vivier** (2026-12-29, décision 0018) : bouton « Importer Excel » sur le tableau de bord. Version 3.0.0.
+
+**Version 3.1.0** (2026-12-29, décision 0017) : on peut se réinscrire avec le numéro d'un compte résilié (`V18`) ; la
+mention de confidentialité devient une case obligatoire, limitée à la création du compte et au profil incomplet.
+
+**Version 3.1.1** (2026-12-29) : liens « À propos » et « Contact » retirés du haut de la page d'accueil ; les
+sections restent sur la page.
+
+**Version 3.1.2** (2026-12-29) : photo retirée de l'en-tête de l'espace participant ; elle reste dans le menu latéral.
