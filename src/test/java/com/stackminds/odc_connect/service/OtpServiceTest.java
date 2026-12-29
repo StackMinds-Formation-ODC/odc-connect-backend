@@ -70,17 +70,17 @@ class OtpServiceTest {
 	}
 
 	@Test
-	void shouldAcceptCodeJustBeforeTenMinutes() {
+	void shouldAcceptCodeJustBeforeFiveMinutes() {
 		String code = send();
-		advance(Duration.ofMinutes(10).minusSeconds(1));
+		advance(Duration.ofMinutes(5).minusSeconds(1));
 
 		assertThat(service.verify(PHONE, code)).isNotBlank();
 	}
 
 	@Test
-	void shouldRejectCodeAfterTenMinutes() {
+	void shouldRejectCodeAfterFiveMinutes() {
 		String code = send();
-		advance(Duration.ofMinutes(10));
+		advance(Duration.ofMinutes(5));
 
 		assertThatThrownBy(() -> service.verify(PHONE, code))
 				.isInstanceOf(InvalidOtpException.class).hasMessageContaining("expiré");
